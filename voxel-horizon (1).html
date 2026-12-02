@@ -25,13 +25,13 @@ Driving and dynamic suspension remain unimplemented, not validated.
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#10191e">
 <title>VOXEL FESTIVAL JAPAN · AUTOMOTIVE ATELIER v0.3</title>
 <style>/* ==== src/css/00_showroom.css ==== */
 * { box-sizing: border-box; }
 :root { color-scheme: dark; --white:#f2f5ef; --muted:#8b9d9e; --accent:#dcf78c; --line:rgba(210,238,229,.14); }
-html, body { margin:0; width:100%; height:100%; overflow:hidden; background:#10191e; color:var(--white); font-family:system-ui,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif; }
+html, body { margin:0; width:100%; height:100%; height:100dvh; overflow:hidden; overscroll-behavior:none; background:#10191e; color:var(--white); font-family:system-ui,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif; -webkit-tap-highlight-color:transparent; }
 button, input, select { font:inherit; }
 button, select { cursor:pointer; }
 button { color:inherit; border:0; background:none; transition:background .2s,color .2s,transform .2s; }
@@ -62,7 +62,7 @@ nav { display:flex; align-items:stretch; height:100%; gap:30px; }
 #ghostNumber { position:absolute; left:30%; top:14%; font-size:min(30vw,400px); font-weight:900; line-height:1; color:#c8e7dc04; letter-spacing:-22px; pointer-events:none; }
 .stage-label { position:absolute; top:130px; right:3.5%; font-size:8px; letter-spacing:1.8px; color:#a9bbb7; }
 .stage-label b { font-weight:300; margin:0 12px; color:#53676a; }
-.spec-card { position:absolute; right:3.5%; width:280px; top:25%; }
+.spec-card { position:absolute; right:3.5%; width:280px; top:clamp(124px,15.5vh,215px); }
 .eyebrow { font-size:9px; letter-spacing:1.6px; color:#acbeb7; display:flex; justify-content:space-between; align-items:center; }
 h1 { font-size:clamp(25px,2.7vw,43px); font-weight:850; letter-spacing:-1.7px; line-height:1; margin:18px 0 8px; }
 #carKana { margin:0; color:#8da19e; font-size:10px; letter-spacing:2px; }
@@ -87,11 +87,13 @@ h1 { font-size:clamp(25px,2.7vw,43px); font-weight:850; letter-spacing:-1.7px; l
 .swatch { border-radius:50%; height:17px; width:17px; padding:0; background:var(--swatch); border:1px solid #ffffff22; position:relative; }
 .swatch.selected:after { content:""; position:absolute; inset:-4px; border:1px solid #d5e5da; border-radius:50%; }
 .finish-controls { display:flex; gap:8px; align-items:center; }
+.wheel-controls { margin-top:7px; }
+.wheel-controls select { width:100%; font-size:9px; padding:6px 8px; }
 select { border:1px solid #61796a44; color:#c1d4c5; border-radius:3px; background:#14231f; padding:7px 9px; font-size:10px; }
-.finish-controls select { min-width:143px; font-size:9px; }
-.custom-paint { position:relative; width:21px; height:21px; display:grid; place-items:center; color:#b7cabe; font-size:18px; cursor:pointer; }
+.finish-controls select { min-width:138px; font-size:9px; }
+.custom-paint { position:relative; min-width:26px; height:26px; display:grid; place-items:center; color:#b7cabe; font-size:18px; cursor:pointer; }
 .custom-paint input { opacity:0; position:absolute; inset:0; width:100%; height:100%; cursor:pointer; }
-#resetPaint { font-size:21px; padding:0; }
+#resetPaint { font-size:20px; padding:2px 4px; min-width:26px; min-height:26px; }
 .view-tools { position:absolute; bottom:243px; left:50%; transform:translateX(-50%); display:flex; padding:7px 12px; background:#12201ed9; border:1px solid #9cb1a326; border-radius:6px; backdrop-filter:blur(12px); gap:7px; }
 .view-tools button { white-space:nowrap; min-width:49px; padding:5px 7px; color:#91a69d; font-size:17px; }
 .view-tools button span { display:block; font-size:8px; margin-top:5px; letter-spacing:1px; }
@@ -104,7 +106,7 @@ h2 span { color:#758e82; font-size:9px; font-weight:400; letter-spacing:.4px; ma
 .collection-actions { display:flex; gap:8px; align-items:center; }
 .collection-actions > span { font-size:9px; letter-spacing:2px; margin-right:15px; color:#9bb2a5; }
 .collection-actions button { width:31px; height:31px; border:1px solid #40594b; border-radius:50%; font-size:15px; }
-#carList { display:flex; gap:9px; overflow:auto; padding:3px 1px 10px; scrollbar-width:thin; scrollbar-color:#3e5946 transparent; scroll-behavior:smooth; }
+#carList { display:flex; gap:9px; overflow-x:auto; overflow-y:hidden; touch-action:pan-x; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain; padding:3px 1px 10px; scrollbar-width:thin; scrollbar-color:#3e5946 transparent; scroll-behavior:smooth; }
 .car-card { flex:0 0 147px; text-align:left; height:92px; border:1px solid #49624c4d; border-radius:4px; background:#0c1e1655; padding:12px; position:relative; overflow:hidden; }
 .car-card:hover { background:#1e3329; }
 .car-card.selected { border-color:var(--accent); background:#9bbc6812; }
@@ -124,7 +126,7 @@ h2 span { color:#758e82; font-size:9px; font-weight:400; letter-spacing:.4px; ma
 @keyframes load { to { transform:translateX(100%); } }
 #toast { position:fixed; left:50%; top:110px; transform:translate(-50%,-20px); opacity:0; pointer-events:none; padding:12px 22px; background:#e1f3d9; color:#15221c; font-size:11px; border-radius:4px; transition:opacity .2s,transform .2s; z-index:40; }
 #toast.show { opacity:1; transform:translate(-50%,0); }
-dialog { background:#12231f; color:#e1eade; border:1px solid #52705d; border-radius:10px; width:min(500px,90vw); padding:35px; box-shadow:0 30px 100px #0009; }
+dialog { background:#12231f; color:#e1eade; border:1px solid #52705d; border-radius:10px; width:min(500px,92vw); max-height:88dvh; overflow-y:auto; padding:clamp(18px,4vw,35px); box-shadow:0 30px 100px #0009; }
 dialog::backdrop { background:#020b08b3; backdrop-filter:blur(8px); }
 dialog h2 { font-size:24px; margin-top:20px; }
 dialog p { font-size:12px; line-height:1.9; color:#a4b8ab; }
@@ -132,7 +134,7 @@ dialog dl { display:grid; grid-template-columns:130px 1fr; font-size:12px; gap:1
 dialog dt { color:var(--accent); }
 dialog dd { margin:0; color:#b6c7ba; }
 dialog .note { font-size:10px; color:#7d9b87; border-top:1px solid var(--line); padding-top:15px; }
-.close { position:absolute; right:15px; top:10px; font-size:26px; }
+.close { position:absolute; right:12px; top:8px; width:38px; height:38px; font-size:26px; display:grid; place-items:center; }
 .primary { margin-top:15px; padding:13px 20px; background:var(--accent); color:#15271a; border-radius:4px; width:100%; font-size:12px; font-weight:700; }
 #settings label { display:flex; align-items:center; justify-content:space-between; padding:13px 0; border-bottom:1px solid var(--line); font-size:11px; }
 #settings input { accent-color:var(--accent); }
@@ -141,9 +143,100 @@ body.photo #ui-root { opacity:0; pointer-events:none; }
 body.photo #ui-root * { pointer-events:none; }
 #photoHint { position:fixed; bottom:25px; left:50%; transform:translateX(-50%); font-size:10px; color:#b6ccbc; letter-spacing:2px; pointer-events:none; }
 @media (min-width:1600px) { .spec-card { right:5%; width:320px; } .numbers { gap:32px; } .stat { font-size:10px; } .finish-panel { top:350px; } }
-@media (max-height:780px) { header { height:78px; } .edition { top:103px; } .stage-label { top:98px; } .spec-card { top:22%; } .numbers { margin:13px 0; padding:13px 0; } .tags { margin:15px 0 10px; } .card-foot { margin-top:14px; } footer { height:190px; } .collection-heading { padding-top:10px; } .car-card { height:80px; } .car-card strong { margin-top:22px; } .car-card .silhouette { top:13px; } .finish-panel { top:295px; } .view-tools { bottom:215px; } }
-@media (max-width:1050px) { .build { display:none; } .spec-card { width:220px; } .numbers { gap:13px; } .numbers strong { font-size:22px; } .edition > div { font-size:18px; } .edition p { display:none; } #description { font-size:9px; } .finish-panel { width:170px; } .finish-panel .eyebrow { display:block; } #paintName { display:none; } #swatches { gap:9px; } .view-tools { left:47%; } .view-tools button { min-width:32px; padding:4px; } .bottom-line > span:nth-child(2) { display:none; } }
-@media (max-width:700px) { header { margin:0 5%; height:72px; } .brand { font-size:12px; gap:8px; } .brand small { font-size:6px; } .brand-icon { width:32px; height:29px; font-size:23px; } nav { gap:10px; } .nav { font-size:10px; } .nav span { display:none; } .edition { top:95px; left:5%; } .edition > span { font-size:7px; } .edition > div { font-size:16px; letter-spacing:1px; margin-top:8px; } .stage-label { display:none; } .spec-card { top:96px; right:5%; width:170px; } .spec-card h1 { font-size:24px; margin-top:10px; } #carKana { font-size:8px; } .spec-card .eyebrow { font-size:7px; } .tags { margin:13px 0; gap:4px; } .tags > * { font-size:6px; padding:3px 4px; } .tags b { font-size:9px; } #description, #performance, .card-foot { display:none; } .numbers { gap:13px; margin-top:13px; } .numbers strong { font-size:19px; } .numbers span { font-size:6px; } .numbers em { display:none; } footer { left:5%; right:5%; height:180px; } .collection-heading .eyebrow { display:none; } h2 { font-size:14px; margin-bottom:10px; } .collection-actions > span { margin-right:3px; font-size:8px; } .collection-actions button { height:26px; width:26px; } .car-card { flex-basis:125px; } .finish-panel { left:5%; top:auto; bottom:245px; width:140px; } .finish-panel .eyebrow { font-size:7px; } .finish-controls select { min-width:100px; font-size:8px; width:100px; } #swatches { gap:9px; margin:11px 0; } .swatch { width:14px; height:14px; } .view-tools { bottom:192px; left:50%; gap:14px; padding:5px 12px; } .view-tools button { font-size:16px; } .view-tools button span { font-size:7px; } .bottom-line { font-size:6px; letter-spacing:0; } .bottom-line b { padding:0 3px; } }
+@media (max-height:820px) and (min-height:521px) {
+  header { height:72px; } .edition { top:92px; } .edition p { display:none; } .stage-label { top:90px; }
+  .spec-card { top:112px; } .spec-card h1 { font-size:clamp(22px,2.3vw,32px); margin:10px 0 5px; }
+  .tags { margin:12px 0 10px; } #description { min-height:0; line-height:1.65; }
+  .numbers { margin:11px 0; padding:11px 0; } .numbers strong { font-size:21px; } .card-foot { margin-top:10px; padding-top:8px; }
+  footer { height:184px; } .collection-heading { padding-top:10px; } h2 { margin:5px 0 10px; }
+  .car-card { height:80px; } .car-card strong { margin-top:22px; } .car-card .silhouette { top:13px; }
+  .finish-panel { top:225px; } .view-tools { bottom:198px; }
+}
+@media (max-width:1100px) and (min-width:721px) {
+  .build { display:none; } header { height:72px; margin:0 3.2%; }
+  .edition { top:90px; left:3.2%; } .edition > div { font-size:18px; margin-top:8px; } .edition p { display:none; }
+  .stage-label { display:none; }
+  .spec-card { right:3.2%; top:90px; width:228px; padding:10px 12px; background:#0d1a19b8; border:1px solid var(--line); border-radius:6px; backdrop-filter:blur(8px); }
+  .spec-card h1 { font-size:24px; margin:8px 0 4px; } .tags { margin:10px 0 8px; }
+  #description { font-size:9px; line-height:1.6; min-height:0; } #performance, .card-foot { display:none; }
+  .numbers { gap:12px; margin:10px 0 2px; padding:10px 0 2px; border-bottom:0; } .numbers strong { font-size:20px; }
+  .finish-panel { left:3.2%; top:auto; bottom:202px; width:220px; padding:10px 12px; background:#0d1a19b8; border:1px solid var(--line); border-radius:6px; backdrop-filter:blur(8px); }
+  #paintName { display:none; } #swatches { gap:10px; margin:10px 0; max-width:200px; }
+  .swatch { width:20px; height:20px; }
+  .finish-controls select { min-width:128px; flex:1; padding:7px 8px; }
+  .collection-actions button { width:36px; height:36px; font-size:16px; }
+  .view-tools { left:auto; right:3.2%; transform:none; bottom:202px; padding:7px 10px; gap:6px; }
+  .view-tools button { min-width:46px; min-height:44px; padding:5px 6px; font-size:16px; }
+  footer { left:3.2%; right:3.2%; height:186px; }
+  .bottom-line > span:nth-child(2) { display:none; }
+}
+@media (max-width:720px) and (min-height:521px) {
+  header { margin:0 4%; height:56px; }
+  .brand { font-size:12px; gap:8px; } .brand small { font-size:6px; margin-top:2px; }
+  .brand-icon { width:32px; height:28px; font-size:21px; }
+  .build, .edition, .stage-label, #ghostNumber { display:none; }
+  nav { gap:8px; } .nav { font-size:11px; min-height:44px; padding:0 6px; } .nav span { display:none; }
+  .spec-card { left:4%; right:4%; top:64px; width:auto; padding:9px 12px; background:#0d1a19c7; border:1px solid var(--line); border-radius:6px; backdrop-filter:blur(8px); display:grid; grid-template-columns:1fr auto; gap:4px 12px; align-items:center; }
+  .spec-card .eyebrow { grid-column:1 / -1; font-size:8px; }
+  .spec-card h1 { font-size:20px; margin:2px 0 0; letter-spacing:-.8px; }
+  #carKana { display:none; }
+  .tags { margin:0; gap:4px; justify-self:end; } .tags > * { font-size:7px; padding:3px 5px; } .tags b { font-size:9px; }
+  #description, #performance, .card-foot { display:none; }
+  .numbers { grid-column:1 / -1; gap:18px; margin:4px 0 0; padding:6px 0 0; border-bottom:0; justify-content:space-between; }
+  .numbers strong { font-size:16px; display:inline; margin-right:4px; } .numbers span { display:inline; font-size:7px; } .numbers em { font-size:6px; }
+  .finish-panel { left:4%; right:4%; top:auto; bottom:206px; width:auto; padding:8px 10px; background:#0d1a19cc; border:1px solid var(--line); border-radius:6px; backdrop-filter:blur(8px); display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 10px; }
+  .finish-panel .eyebrow, #paintName { display:none; }
+  #swatches { gap:8px; margin:0; max-width:none; flex:1 1 100%; justify-content:space-between; }
+  .swatch { width:20px; height:20px; }
+  .finish-controls { flex:1 1 auto; gap:6px; }
+  .finish-controls select { min-width:92px; flex:1; padding:6px 7px; font-size:10px; min-height:32px; }
+  .custom-paint, #resetPaint { min-width:32px; min-height:32px; height:32px; }
+  .wheel-controls { margin-top:0; flex:1 1 130px; }
+  .wheel-controls select { padding:6px 7px; font-size:10px; min-height:32px; }
+  .view-tools { left:4%; right:4%; transform:none; bottom:154px; justify-content:space-between; padding:4px 8px; gap:4px; }
+  .view-tools button { flex:1; min-width:0; min-height:40px; padding:4px 2px; font-size:15px; }
+  .view-tools button span { font-size:7px; margin-top:2px; }
+  footer { left:4%; right:4%; height:146px; padding-bottom:env(safe-area-inset-bottom,0px); }
+  .collection-heading { padding-top:7px; } .collection-heading .eyebrow { display:none; }
+  h2 { font-size:13px; margin:2px 0 6px; }
+  .collection-actions > span { margin-right:4px; font-size:8px; }
+  .collection-actions button { width:34px; height:34px; font-size:15px; }
+  #carList { padding:2px 1px 6px; gap:7px; }
+  .car-card { flex:0 0 124px; height:74px; padding:9px; }
+  .car-card strong { font-size:10px; margin-top:21px; } .car-card .silhouette { top:13px; left:18px; width:88px; height:28px; }
+  .bottom-line { font-size:7px; letter-spacing:0; } .bottom-line > span:nth-child(2) { display:none; }
+}
+@media (max-height:520px) {
+  header { margin:0 2.5%; height:44px; }
+  .brand { font-size:12px; gap:8px; } .brand small, .build, .edition, .stage-label, #ghostNumber { display:none; }
+  .brand-icon { width:28px; height:24px; font-size:18px; }
+  nav { gap:12px; } .nav { font-size:11px; min-height:40px; padding:0 6px; } .nav span { display:none; }
+  .spec-card { top:50px; right:2.5%; width:205px; padding:7px 10px; background:#0d1a19c7; border:1px solid var(--line); border-radius:6px; backdrop-filter:blur(8px); }
+  .spec-card .eyebrow { font-size:7px; }
+  .spec-card h1 { font-size:17px; margin:4px 0 2px; }
+  #carKana, #description, #performance, .card-foot { display:none; }
+  .tags { margin:5px 0; gap:4px; } .tags > * { font-size:7px; padding:2px 5px; } .tags b { font-size:8px; }
+  .numbers { gap:10px; margin:4px 0 0; padding:5px 0 0; border-bottom:0; }
+  .numbers strong { font-size:14px; } .numbers span { font-size:6px; margin-top:2px; } .numbers em { display:none; }
+  .finish-panel { left:2.5%; top:50px; bottom:auto; width:192px; padding:7px 9px; background:#0d1a19c7; border:1px solid var(--line); border-radius:6px; backdrop-filter:blur(8px); }
+  .finish-panel .eyebrow, #paintName { display:none; }
+  #swatches { gap:7px; margin:0 0 6px; max-width:none; } .swatch { width:18px; height:18px; }
+  .finish-controls { gap:5px; }
+  .finish-controls select { min-width:96px; flex:1; padding:4px 6px; font-size:9px; min-height:28px; }
+  .custom-paint, #resetPaint { min-width:28px; min-height:28px; height:28px; font-size:16px; }
+  .wheel-controls { margin-top:5px; } .wheel-controls select { padding:4px 6px; font-size:9px; min-height:28px; }
+  .view-tools { left:auto; right:2.5%; transform:none; bottom:108px; padding:4px 7px; gap:4px; }
+  .view-tools button { min-width:36px; min-height:36px; padding:3px 5px; font-size:14px; }
+  .view-tools button span { font-size:6px; margin-top:2px; }
+  footer { left:2.5%; right:2.5%; height:102px; }
+  .collection-heading { display:none; }
+  #carList { padding:6px 1px 4px; gap:7px; }
+  .car-card { flex:0 0 118px; height:64px; padding:7px 9px; }
+  .car-card strong { font-size:9.5px; margin-top:17px; } .car-card .silhouette { top:11px; left:16px; width:84px; height:25px; }
+  .bottom-line { font-size:6.5px; margin-top:2px; } .bottom-line > span:nth-child(2) { display:none; }
+  dialog { padding:16px 20px; max-height:90dvh; } dialog h2 { font-size:18px; margin-top:6px; }
+  #settings label { padding:8px 0; }
+}
 </style>
 </head>
 <body>
@@ -171,6 +264,7 @@ body.photo #ui-root * { pointer-events:none; }
 <div class="eyebrow">YOUR SIGNATURE <span id="paintName">朱 / VERMILION</span></div>
 <div id="swatches"></div>
 <div class="finish-controls"><select id="finish" aria-label="塗装材質"><option value="1">メタリック</option><option value="0">ソリッド</option><option value="2">パール</option><option value="3">マット</option><option value="4">クローム</option></select><label class="custom-paint" title="自由な塗装色"><input type="color" id="customPaint" value="#ca352f">＋</label><button id="resetPaint" title="標準色に戻す">↺</button></div>
+<div class="wheel-controls"><select id="wheelColor" aria-label="ホイールカラー"></select></div>
 </section>
 <div class="view-tools" aria-label="表示設定">
 <button id="lights" class="on" title="L：ライト">◉ <span>ライト</span></button><button id="doors" title="O：ドア開閉">◫ <span>ドア</span></button><button id="rotate" class="on" title="自動回転">↻ <span>回転</span></button><button id="studio" title="スタジオを切替">◐ <span>照明</span></button><button id="photo" title="P：UI表示切替">▣ <span>フォト</span></button><button id="settingsButton" title="詳細表示設定">☷ <span>詳細</span></button>
@@ -178,13 +272,13 @@ body.photo #ui-root * { pointer-events:none; }
 <footer>
 <div class="collection-heading"><div><span class="eyebrow">FIND YOUR NEXT OBSESSION</span><h2>ガレージ <span>／ 24台の個性</span></h2></div><div class="collection-actions"><span id="collectionPosition">05 / 24</span><button id="prev" aria-label="前の車">←</button><button id="next" aria-label="次の車">→</button></div></div>
 <div id="carList" role="list" aria-label="24台の車両コレクション"></div>
-<div class="bottom-line"><span>ドラッグで回転 <b>·</b> スクロールでズーム <b>·</b> ← → 車を切替</span><span>PROCEDURAL CRAFT. NO EXTERNAL ASSETS.</span><span id="fps">WEBGL / STARTING</span></div>
+<div class="bottom-line"><span>ドラッグ / 1本指で回転 <b>·</b> ホイール / ピンチでズーム <b>·</b> ← → 車を切替</span><span>PROCEDURAL CRAFT. NO EXTERNAL ASSETS.</span><span id="fps">WEBGL / STARTING</span></div>
 </footer>
 </div>
 <div id="loader"><div class="loader-mark">VF</div><span id="loadingText">モデルを組み立てています</span><div class="load-bar"><i></i></div></div>
 <div id="toast" role="status"></div>
-<dialog id="guide"><button class="close" data-close="guide" aria-label="閉じる">×</button><p class="eyebrow">WELCOME TO THE ATELIER</p><h2>一台ずつ、じっくりと。</h2><p>24台の架空車を、コードから生成したボクセルモデルで展示する開発版ショールームです。</p><dl><dt>ドラッグ</dt><dd>カメラを回す</dd><dt>ホイール</dt><dd>拡大・縮小</dd><dt>← / →</dt><dd>車両を切り替える</dd><dt>L / O</dt><dd>ライト / ドア開閉</dd><dt>1 / 2 / 3 / 4</dt><dd>前・横・後ろ・俯瞰</dd><dt>P / Esc</dt><dd>フォト表示 / UIを戻す</dd><dt>F3</dt><dd>描画情報</dd></dl><p class="note">P1 改訂版 v0.3：走行・レース・オープンワールドは未実装です。車両名はすべて仮称。細部・材質・アニメーションは引き続き制作中です。</p><button class="primary" data-close="guide">コレクションを見る ↗</button></dialog>
-<dialog id="settings"><button class="close" data-close="settings" aria-label="閉じる">×</button><p class="eyebrow">INSPECT THE CRAFT</p><h2>ビューワー設定</h2><label>モデル精細度<select id="lod"><option value="0">LOD 0 · 5 cm</option><option value="1">LOD 1 · 10 cm</option><option value="2">LOD 2 · 20 cm</option><option value="3">LOD 3 · 40 cm</option></select></label><label>ホイールデザイン<select id="wheelDesign"></select></label><label>ステアリング<input id="steer" type="range" min="-0.6" max="0.6" value="0" step="0.01"></label><label>ホイール回転<input id="wheelSpin" type="checkbox"></label><label>シルエット表示<input id="silhouette" type="checkbox"></label><label>ワイヤーフレーム<input id="wireframe" type="checkbox"></label><label>汚れのプレビュー<input id="dirt" type="range" min="0" max="1" value="0" step="0.01"></label><label>画質<select id="quality"><option value="1">標準 · DPR 1</option><option value="1.5" selected>高 · DPR 1.5</option><option value="2">最高 · DPR 2</option></select></label><p class="note">汚れはシェーダーによるプレビューです。物理シミュレーションではありません。LODは車体に適用され、独立パーツは共通メッシュです。</p></dialog>
+<dialog id="guide"><button class="close" data-close="guide" aria-label="閉じる">×</button><p class="eyebrow">WELCOME TO THE ATELIER</p><h2>一台ずつ、じっくりと。</h2><p>24台の架空車を、コードから生成したボクセルモデルで展示する開発版ショールームです。</p><dl><dt>ドラッグ / 1本指</dt><dd>360°カメラを回す</dd><dt>ホイール / ピンチ</dt><dd>拡大・縮小ズーム</dd><dt>← / →</dt><dd>車両を切り替える</dd><dt>L / O</dt><dd>ライト / ドア開閉</dd><dt>1 / 2 / 3 / 4</dt><dd>前・横・後ろ・俯瞰</dd><dt>P / Esc</dt><dd>フォト表示 / UIを戻す</dd><dt>F3</dt><dd>描画情報</dd></dl><p class="note">P1 改訂版 v0.3：走行・レース・オープンワールドは未実装です。車両名はすべて仮称。細部・材質・アニメーションは引き続き制作中です。</p><button class="primary" data-close="guide">コレクションを見る ↗</button></dialog>
+<dialog id="settings"><button class="close" data-close="settings" aria-label="閉じる">×</button><p class="eyebrow">INSPECT THE CRAFT</p><h2>ビューワー設定</h2><label>モデル精細度<select id="lod"><option value="0">LOD 0 · 5 cm</option><option value="1">LOD 1 · 10 cm</option><option value="2">LOD 2 · 20 cm</option><option value="3">LOD 3 · 40 cm</option></select></label><label>ホイールデザイン<select id="wheelDesign"></select></label><label>ホイールカラー<select id="wheelColorModal"></select></label><label>ステアリング<input id="steer" type="range" min="-0.6" max="0.6" value="0" step="0.01"></label><label>ホイール回転<input id="wheelSpin" type="checkbox"></label><label>シルエット表示<input id="silhouette" type="checkbox"></label><label>ワイヤーフレーム<input id="wireframe" type="checkbox"></label><label>汚れのプレビュー<input id="dirt" type="range" min="0" max="1" value="0" step="0.01"></label><label>画質<select id="quality"><option value="1">標準 · DPR 1</option><option value="1.5" selected>高 · DPR 1.5</option><option value="2">最高 · DPR 2</option></select></label><p class="note">汚れはシェーダーによるプレビューです。物理シミュレーションではありません。LODは車体に適用され、独立パーツは共通メッシュです。</p></dialog>
 <pre id="debug" hidden></pre>
 <div id="photoHint" hidden>P / Esc で戻る　·　ドラッグで回転　·　画面をキャプチャして保存</div>
 <script>/*
@@ -4708,7 +4802,7 @@ VH.CONFIG = {
   carGfx: {
     voxelSizes: [0.05, 0.10, 0.20, 0.40],
     cameraDistance: 8.8,
-    cameraMin: 3.3,
+    cameraMin: 4.3,
     cameraMax: 17,
     rotateSpeed: 0.105,
     doorAngle: 1.02,
@@ -4741,6 +4835,7 @@ VH.State = {
   lod: 0,
   paint: VH.Math.hex(VH.CONFIG.colors.paint),
   finish: 1,
+  wheelColor: 0,
   lights: true,
   doors: false,
   doorOpen: 0,
@@ -4780,14 +4875,14 @@ VH.CarShapes = {
   hatch: [[0,.91,.63],[.08,.99,.75],[.25,1,.89],[.38,.98,1.35],[.57,.98,1.53],[.79,.99,1.55],[.93,.96,1.38],[1,.88,.88]],
   kei: [[0,.92,.70],[.08,1,.81],[.24,1,.91],[.35,.99,1.52],[.62,.99,1.65],[.89,.98,1.63],[1,.90,1.37]],
   keiTruck: [[0,.92,.72],[.07,.99,1.02],[.20,.99,1.65],[.37,.99,1.68],[.43,1,1.5],[.45,1,.65],[.92,.99,.65],[1,.94,.64]],
-  super: [[0,.91,.50],[.09,.99,.61],[.18,1,.675],[.26,1,.69],[.39,.98,1.08],[.55,.98,1.13],[.68,1,.82],[.85,1,.77],[1,.89,.68]],
-  hyper: [[0,.91,.49],[.09,.99,.60],[.17,1,.66],[.24,1,.675],[.38,.98,1.02],[.53,.97,1.09],[.66,.99,.79],[.83,1,.80],[1,.89,.72]],
+  super: [[0,.91,.52],[.09,.99,.64],[.18,1,.725],[.26,1,.735],[.39,.98,1.08],[.55,.98,1.13],[.68,1,.82],[.85,1,.77],[1,.89,.68]],
+  hyper: [[0,.91,.52],[.09,.99,.65],[.17,1,.755],[.24,1,.765],[.38,.98,1.02],[.53,.97,1.09],[.66,.99,.79],[.83,1,.80],[1,.89,.72]],
   suv: [[0,.91,.91],[.08,.99,1.06],[.28,1,1.13],[.4,.99,1.77],[.7,.99,1.87],[.92,.99,1.86],[1,.93,1.57]],
   pickup: [[0,.92,.94],[.1,1,1.12],[.26,1,1.2],[.34,.99,1.81],[.5,.99,1.87],[.57,1,1.74],[.6,1,.9],[.94,1,.9],[1,.93,.84]],
   van: [[0,.90,.92],[.1,.98,1.57],[.21,.98,1.97],[.68,1,2.02],[.94,1,1.99],[1,.93,1.72]],
-  buggy: [[0,.74,.48],[.15,.88,.58],[.3,1,.65],[.43,.88,1.03],[.63,.88,1.1],[.8,1,.74],[1,.74,.66]],
+  rotaryCoupe: [[0,.74,.47],[.065,.92,.59],[.14,.985,.705],[.215,1,.755],[.335,.955,.79],[.47,.915,1.19],[.555,.93,1.36],[.68,.965,1.26],[.795,1,1.02],[.91,.96,.84],[1,.82,.75]],
   roadster: [[0,.90,.53],[.10,.99,.66],[.20,1,.715],[.32,1,.74],[.44,.98,1.14],[.48,.98,1.15],[.5,.99,.78],[.7,1,.79],[.85,.98,.83],[1,.88,.69]],
-  proto: [[0,.91,.49],[.09,.99,.58],[.18,1,.62],[.29,1,.63],[.41,.97,.95],[.61,.97,1.03],[.71,1,.68],[.91,1,.65],[1,.88,.64]]
+  proto: [[0,.91,.52],[.09,.99,.63],[.18,1,.715],[.29,1,.725],[.41,.97,.95],[.61,.97,1.03],[.71,1,.68],[.91,1,.65],[1,.88,.64]]
 };
 (() => {
   const rows = [
@@ -4806,7 +4901,7 @@ VH.CarShapes = {
     ['kabuto','KABUTO V12','カブト ブイトゥエルブ','ONI WORKS','hyper',4.72,2.06,1.06,1000,1600,380,'AWD',2025,'#dfbd62',.36,7,'空気を切り裂く甲冑。限界の先を見つめるハイパーカー。'],
     ['yama','YAMA CRAWLER','ヤマ クローラー','YAMABIKO','suv',3.69,1.68,1.89,110,1100,145,'AWD',2020,'#9baf7b',.41,9,'小さな四駆で、地図の余白へ。山を遊び場にする一台。'],
     ['gorilla','GORILLA TRUCK','ゴリラ トラック','YAMABIKO','pickup',5.28,2.05,1.91,400,2300,200,'AWD',2021,'#c58e51',.43,8,'大きなタイヤと頼れる荷台。道の終わりからが本番。'],
-    ['dune','DUNE RAIDER','デューン レイダー','SABAKU','buggy',3.53,1.92,1.29,200,700,180,'RR',2019,'#dc7135',.42,0,'フレームを風が抜ける。砂丘のための軽量バギー。'],
+    ['homura','HOMURA RT-A','ホムラ アールティーエー','AKATSUKI','rotaryCoupe',4.25,1.87,1.36,280,1270,265,'FR',2002,'#215bb8',.32,5,'低く伸びるノーズと双曲線ルーフ。熟成を極めた最終型ロータリー・ピュアスポーツ。'],
     ['rally','RALLY GR-X','ラリー ジーアールエックス','ARASHI','hatch',3.99,1.84,1.49,380,1250,230,'AWD',2024,'#dfe8de',.34,2,'短いホイールベースと戦う足。コンパクトなラリーマシン。'],
     ['drift','KAMIKAZE DRIFT','カミカゼ ドリフト','ONI WORKS','coupe',4.41,1.98,1.18,900,1200,280,'FR',2000,'#a6d87b',.34,5,'横を向いてこそ見える景色。煙をまとうドリフト仕様。'],
     ['shuto','SHUTO SPECIAL','シュト スペシャル','KAZE MOTORS','retro',4.68,1.88,1.24,800,1450,340,'FR',1991,'#593f73',.33,6,'長い夜と高速の継ぎ目。湾岸生まれのチューンドGT。'],
@@ -4824,22 +4919,31 @@ VH.CarShapes = {
     VH.Cars.push({
       id, type, length, width, height, power, mass, topSpeed, drive, year, color, radius, wheel,
       description, pi, cls, index:i,
-      wing: ['kaze','hayate','sora','drift','shuto','kabuto','proto','rally','cecil'].includes(id),
-      popup: ['hachi','shuto','kitsune','cecil'].includes(id),
+      wing: ['kaze','hayate','sora','drift','shuto','kabuto','proto','rally','cecil','homura'].includes(id),
+      popup: ['hachi','shuto','kitsune','cecil','homura'].includes(id),
       roundTail: ['kaze','raijin','kitsune','ryu'].includes(id),
-      raised: ['suv','pickup','buggy'].includes(type),
+      raised: ['suv','pickup'].includes(type),
       bars: [
         Math.min(10, topSpeed/40),
         Math.min(10, 4.8+power/mass*6-(radius>.4?2:0)),
         Math.min(10, 2+power/mass*14),
         Math.min(10, 3.5+(drive==='AWD'?2:0)+power/mass*6),
         Math.min(10, 4.8+power/mass*5),
-        type==='suv'||type==='pickup'||type==='buggy'?9.3:type==='hatch'?7.6:3.2
+        type==='suv'||type==='pickup'?9.3:type==='hatch'?7.6:3.2
       ]
     });
   });
 })();
 VH.WheelNames = ['5本スポーク','6本スポーク','10本スポーク','エアロディッシュ','深リム','メッシュ','ターボファン','Yスポーク','2ピース','スチール'];
+VH.WheelColors = [
+  ['auto','標準ホイール色'],
+  ['#9b9f99','シルバー'],
+  ['#575f66','ガンメタリック'],
+  ['#b89b49','ゴールド'],
+  ['#7d5c3e','ブロンズ'],
+  ['#22272a','マットブラック'],
+  ['#e4e8e1','レーシングホワイト']
+];
 VH.Paints = [
   ['#ca352f','朱 / VERMILION'],
   ['#e3e6dd','雪 / PORCELAIN'],
@@ -4871,44 +4975,60 @@ VH.Cabins = (() => {
     hayate: [.255,.385,.685,.815,.88,1.46],
     sora: [.265,.395,.675,.815,.86,1.43],
     neko: [.305,.435,.665,.825,.75,1.25],
-    oni: [.235,.385,.585,.755,.65,1.15],
+    oni: [.235,.385,.585,.755,.71,1.15],
     raijin: [.305,.435,.655,.805,.83,1.38],
-    kabuto: [.235,.385,.555,.745,.62,1.06],
+    kabuto: [.235,.385,.555,.745,.75,1.06],
     yama: [.275,.405,.865,.965,1.13,1.89],
     gorilla: [.265,.355,.535,.595,1.13,1.91],
-    dune: [.305,.425,.655,.775,.66,1.29,'cage'],
+    homura: [.335,.505,.625,.885,.78,1.345],
     rally: [.245,.375,.775,.925,.88,1.49],
-    drift: [.305,.435,.655,.815,.71,1.18],
+    drift: [.305,.435,.655,.815,.72,1.18],
     shuto: [.305,.435,.635,.825,.74,1.24],
     van: [.065,.195,.895,.975,1.12,2.02],
     monster: [.255,.355,.535,.595,1.62,2.70],
-    proto: [.285,.425,.605,.755,.58,1.02],
-    neon: [.245,.385,.605,.775,.75,1.26],
+    proto: [.285,.425,.605,.755,.70,1.02],
+    neon: [.245,.385,.605,.775,.77,1.26],
     cecil: [.285,.425,.655,.825,.79,1.32]
   };
   function get(car) {
     const [front,frontTop,rearTop,rear,belt,roof,kind='closed']=DATA[car.id];
     const lift=car.id==='monster'?.73:car.raised?.17:0;
-    const roofWidth={super:.365,hyper:.355,proto:.35,van:.435,kei:.42,keiTruck:.414,suv:.42,pickup:.41}[car.type]||.391;
+    const curvedRoof=car.type==='rotaryCoupe';
+    const roofWidth={super:.365,hyper:.355,proto:.35,rotaryCoupe:.358,van:.435,kei:.42,keiTruck:.414,suv:.42,pickup:.41}[car.type]||.391;
     const pillar=THREE.MathUtils.clamp(car.width*.038,.055,.083);
-    return {front,frontTop,rearTop,rear,belt,roof,kind,lift,roofWidth,pillar,
+    const fourDoor=['sedan','van','suv','kei','hatch'].includes(car.type);
+    const bT=Math.min(frontTop+.225,rearTop-.08);
+    const doorRear=curvedRoof?frontTop+.205:fourDoor?bT-pillar*.42/car.length:Math.min(rearTop+.025,frontTop+.255);
+    return {front,frontTop,rearTop,rear,belt,roof,kind,lift,roofWidth,pillar,fourDoor,curvedRoof,
       rail:THREE.MathUtils.clamp((roof-belt)*.13,.055,.082),
       sill:THREE.MathUtils.clamp((roof-belt)*.105,.045,.075),
-      floor:Math.max(.24+lift,belt-.37),
-      doorFront:front+.037,
-      doorRear:Math.min(rearTop+.025,frontTop+.255),
-      seatBack:Math.min(rearTop-.035,frontTop+.17),
+      floor:Math.max(.24+lift,belt-.42),
+      doorFront:front+(curvedRoof?.035:.037),
+      doorRear,
+      seatBack:curvedRoof?frontTop+.152:Math.min(rearTop-.035,frontTop+.17),
       bedStart:car.type==='keiTruck'?.45:car.type==='pickup'?.61:null};
   }
   function roofAt(c,t) {
     if(t<c.front||t>c.rear)return c.belt;
+    if(c.curvedRoof) {
+      const peakT=.555;
+      if(t<=peakT) {
+        const u=THREE.MathUtils.clamp((t-c.front)/(peakT-c.front),0,1);
+        return c.belt+(c.roof-c.belt)*Math.sin(u*Math.PI*.5);
+      }
+      const u=THREE.MathUtils.clamp((t-peakT)/(c.rear-peakT),0,1);
+      // Smooth continuous fastback hatch arc keeping 2-seater headroom ahead of t=0.66
+      const ease=1-Math.pow(u,2.35)*(1.28-.28*u);
+      return THREE.MathUtils.lerp(c.belt,c.roof,THREE.MathUtils.clamp(ease,0,1));
+    }
     if(t<c.frontTop)return THREE.MathUtils.lerp(c.belt,c.roof,(t-c.front)/(c.frontTop-c.front));
     if(t>c.rearTop)return THREE.MathUtils.lerp(c.roof,c.belt,(t-c.rearTop)/(c.rear-c.rearTop));
     return c.roof;
   }
   function halfWidth(car,c,y) {
     const u=THREE.MathUtils.clamp((y-c.belt)/(c.roof-c.belt),0,1);
-    return car.width*THREE.MathUtils.lerp(.465,c.roofWidth,u);
+    const curveU=c.curvedRoof?Math.pow(u,.82):u;
+    return car.width*THREE.MathUtils.lerp(c.curvedRoof?.452:.465,c.roofWidth,curveU);
   }
   function aperture(car,c,t,y) {
     if(y<c.belt+c.sill||y>roofAt(c,t)-c.rail)return {glass:false,edge:false};
@@ -4921,8 +5041,8 @@ VH.Cabins = (() => {
     const frontGap=(t-frontAt)*car.length/Math.hypot(1,frontSlope);
     const rearGap=(rearAt-t)*car.length/Math.hypot(1,rearSlope);
     const fourDoor=['sedan','van','suv','kei','hatch'].includes(car.type);
-    const bT=Math.min(c.frontTop+.225,c.rearTop-.08);
-    const pillarGap=fourDoor?Math.abs(t-bT)*car.length:Infinity;
+    const bT=c.curvedRoof?c.doorRear+.010:Math.min(c.frontTop+.225,c.rearTop-.08);
+    const pillarGap=fourDoor?Math.abs(t-bT)*car.length:c.curvedRoof?Math.abs(t-bT)*car.length+.014:Infinity;
     const gap=Math.min(frontGap-c.pillar*.60,rearGap-c.pillar*.70,pillarGap-c.pillar*.40);
     return {glass:gap>0,edge:gap>0&&gap<.016};
   }
@@ -4938,40 +5058,62 @@ VH.VehicleGeometry=(()=>{
   const cache=new Map();
   const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
   const smoother=u=>{u=clamp(u,0,1);return u*u*u*(u*(u*6-15)+10);};
-  const flatTypes=new Set(['keiTruck','kei','van','pickup','suv','buggy']);
+  const flatTypes=new Set(['keiTruck','kei','van','pickup','suv']);
   function spec(car) {
     if(cache.has(car.id))return cache.get(car.id);
-    const tireWidth=car.radius>.4?.38:.24;
-    const exposed=car.type==='buggy';
+    const rotary=car.type==='rotaryCoupe';
+    const tireWidth=car.radius>.4?.38:rotary?.25:.24;
+    const exposed=false;
     const sporty=['super','hyper','proto'].includes(car.type);
-    const track=car.width-tireWidth-.055;
-    const clearance=car.radius>.5?.045:.024;
-    const archRadius=car.radius+clearance+.026;
+    const track=car.width-tireWidth-(rotary?.062:.055);
+    const clearance=car.radius>.5?.034:.010;
+    const archRadius=car.radius+clearance+.020;
     const shell=.032;
-    const minShell=(Math.ceil((car.radius*2+clearance+.028)/.05-.5)+.5)*.05+.008;
-    const crest=sporty?Math.max(minShell,car.radius*2+clearance+.040):minShell;
-    const archInnerX=track/2-tireWidth*.5-.042;
-    const blendStart=car.width*(sporty?.055:.16);
+    const cutApex=car.radius*2+clearance+.029;
+    const minShell=(Math.floor((cutApex-.025)/.05)+1.5)*.05+.006;
+    const crest=minShell;
+    const archInnerX=track/2-tireWidth*.5-.036;
+    const blendStart=car.width*(sporty?.14:rotary?.18:.16);
     const blendEnd=Math.max(blendStart+.16,archInnerX);
-    const crown=exposed||sporty||flatTypes.has(car.type)?0:.011;
-    const value={tireWidth,track,clearance,archRadius,shell,crest,minShell,sporty,crown,archInnerX,
-      wheelZ:[-car.length*.32,car.length*.30],
+    const crown=exposed||sporty||flatTypes.has(car.type)?0:rotary?.006:.007;
+    const value={tireWidth,track,clearance,archRadius,shell,crest,minShell,sporty,rotary,crown,archInnerX,
+      wheelZ:rotary?[-car.length*.285,car.length*.295]:[-car.length*.32,car.length*.30],
       blendStart,blendEnd,
-      frontLead:car.radius*(sporty?1.08:.86)+.06,
-      rearSpan:car.radius*1.20+.10,
+      frontLead:car.radius*(sporty?.94:rotary?.90:.84)+.05,
+      rearSpan:car.radius*(rotary?1.18:1.12)+.08,
       exposed,maxSteer:.6};
     cache.set(car.id,value);return value;
+  }
+  function steeredPeak(car,g,dz,secW,baseRaw) {
+    const tireR=car.radius+g.clearance;
+    if(Math.abs(dz)>tireR+g.tireWidth*.5+.05)return baseRaw;
+    const xMin=Math.max(0,g.track/2-g.tireWidth*.7),xMax=secW*.96;
+    let pk=baseRaw;
+    for(let k=0;k<=14;k++) {
+      const ax=xMin+(xMax-xMin)*(k/14);
+      pk=Math.max(pk,archCover(car,g,ax,dz,true,baseRaw));
+    }
+    return pk;
   }
   function baseHeight(car,z) {
     const c=VH.Cabins.get(car),g=spec(car);
     const t=clamp(z/car.length+.5,0,1);
-    const cap=c.belt+(g.sporty&&t<=c.front?.018*(1-smoother((t-(c.front-.05))/.05)):0);
-    const raw=Math.min(VH.CarModels.sectionAt(car,t).h,cap);
+    const sec=VH.CarModels.sectionAt(car,t);
+    let raw=Math.min(sec.h,c.belt);
     if(g.exposed||c.front<=.12||t>c.front)return raw;
+    const zCowl=VH.Cabins.zAt(car,c.front);
+    const aftSpan=Math.max(.22,zCowl-g.wheelZ[0]+.12);
+    const targetFloor=g.crest-.001;
+    if(raw<targetFloor) {
+      const axleLift=(targetFloor-raw)*archBell(z-g.wheelZ[0],g.frontLead*1.15,aftSpan)*smoother((t-.035)/.055);
+      raw=Math.min(Math.max(c.belt,targetFloor),raw+axleLift);
+    }
+    const pk=steeredPeak(car,g,z-g.wheelZ[0],sec.w,raw)-.0005;
+    if(pk>raw)raw=lerp(raw,pk,smoother((t-.035)/.045));
     const rawCowl=Math.min(VH.CarModels.sectionAt(car,c.front).h,c.belt);
     const start=Math.max(.05,c.front-.17);
     if(t<=start||rawCowl>=c.belt)return raw;
-    return Math.min(cap,raw+(c.belt-rawCowl)*smoother((t-start)/(c.front-start)));
+    return Math.min(Math.max(c.belt,raw),Math.max(raw,raw+(c.belt-rawCowl)*smoother((t-start)/(c.front-start))));
   }
   function archBell(dz,fwdSpan,aftSpan) {
     const u=Math.abs(dz)/(dz<0?fwdSpan:aftSpan);
@@ -4981,20 +5123,23 @@ VH.VehicleGeometry=(()=>{
   }
   function archCover(car,g,ax,dz,steered,baseVal) {
     const tireR=car.radius+g.clearance;
-    if(Math.abs(dz)>tireR+g.tireWidth*.5+.07)return baseVal;
+    if(Math.abs(dz)>tireR+g.tireWidth*.5+.05)return baseVal;
     const dx=ax-g.track/2;
-    const midPad=.018*smoother(1-Math.abs(dx)/(g.tireWidth*.45));
     const angles=steered?[-.6,-.45,-.3,-.15,0,.15,.3,.45,.6]:[0];
+    const camberPad=car.id==='drift'?.024:0;
+    const halfW=g.tireWidth*.5+.046+camberPad;
     let out=baseVal;
     for(const a of angles) {
       const cs=Math.cos(a),sn=Math.sin(a);
       const localX=cs*dx-sn*dz,localZ=sn*dx+cs*dz;
-      const wX=smoother((localX+g.tireWidth*.5+.115)/.055);
+      const wIn=smoother((localX+halfW+.044)/.044);
+      const wOut=1-smoother((localX-(halfW+.028))/.044);
+      const wX=wIn*(a===0&&dx>0?1:wOut);
       if(wX<=0)continue;
-      const qz=Math.max(0,Math.abs(localZ)-.029-midPad);
-      const rEnv=tireR+.005;
+      const qz=Math.max(0,Math.abs(localZ)-.026);
+      const rEnv=tireR+(a===0?.004:.001);
       if(qz>=rEnv)continue;
-      const cutY=car.radius+.027+Math.sqrt(rEnv*rEnv-qz*qz);
+      const cutY=car.radius+.026+Math.sqrt(rEnv*rEnv-qz*qz);
       const target=Math.min(cutY+.051,Math.max(g.crest,baseVal));
       if(target>baseVal)out=Math.max(out,lerp(baseVal,target,wX));
     }
@@ -5006,6 +5151,30 @@ VH.VehicleGeometry=(()=>{
     const ax=Math.abs(x),t=clamp(z/car.length+.5,0,1);
     const c=VH.Cabins.get(car),zCowl=VH.Cabins.zAt(car,c.front);
     const w0=g.wheelZ[0],w1=g.wheelZ[1];
+    if(g.rotary) {
+      if(ax===0)return base;
+      const secW=VH.CarModels.sectionAt(car,t).w;
+      const zCrown=z<zCowl?smoother((t-.015)/.055)*(1-smoother((z-(zCowl-.15))/.15)):0;
+      const fBell=archBell(z-w0,g.frontLead*1.05,g.frontLead*1.12)*smoother((t-.04)/.05);
+      // Gentle convex hood arch at center, relaxing level over the front fender swell (zero valley)
+      let surf=base-g.crown*smoother(ax/(car.width*.38))*zCrown*(1-.82*fBell);
+      // Organic outer shoulder rounding on nose, doors and tail, lifting cleanly over front & rear haunches
+      const rBell=archBell(z-w1,g.rearSpan*1.08,g.rearSpan*.95);
+      if(z>zCowl) {
+        const cabOuter=VH.Cabins.halfWidth(car,c,c.belt)-.02;
+        const flank=smoother((ax-(cabOuter-.09))/.12);
+        const waistDip=.018*Math.sin(clamp((t-.35)/.28,0,1)*Math.PI)*flank;
+        const haunchRise=.048*rBell*flank;
+        surf+=haunchRise-waistDip;
+      }
+      const edgeStart=Math.max(.25,secW-.145);
+      const edgeU=smoother((ax-edgeStart)/Math.max(.05,secW-edgeStart));
+      const archShield=Math.max(fBell*.65,rBell*.55);
+      surf-=edgeU*.052*(1-archShield);
+      if(z<=zCowl+.35)surf=Math.min(z<=zCowl?base:surf+.08,archCover(car,g,ax,z-w0,true,surf));
+      if(z>zCowl)surf=archCover(car,g,ax,z-w1,false,surf);
+      return surf;
+    }
     let hoodSurface=base;
     if(g.crown>0&&z<zCowl&&ax>0) {
       const zCrown=smoother((t-.01)/.05)*(1-smoother((z-(zCowl-.16))/.16));
@@ -5017,12 +5186,14 @@ VH.VehicleGeometry=(()=>{
     if(g.sporty&&ax>g.track/2+g.tireWidth*.30) {
       const lipStart=g.track/2+g.tireWidth*.30;
       const lip=smoother((ax-lipStart)/Math.max(.05,car.width*.5-lipStart));
-      transverse*=1-.025*lip;
+      transverse*=1-.022*lip;
     }
     let outer=hoodSurface;
-    if(z<=zCowl+.55) {
-      const bell=archBell(z-w0,g.frontLead,g.frontLead*1.12)*smoother((t-.035)/.055);
-      let rise=Math.max(0,g.crest-hoodSurface)*bell;
+    if(z<=zCowl+.50) {
+      const dz0=z-w0;
+      const zCrest=dz0<0?Math.min(g.crest,steeredPeak(car,g,dz0,VH.CarModels.sectionAt(car,t).w,hoodSurface)):g.crest;
+      const bell=archBell(dz0,g.frontLead,g.frontLead*1.10)*smoother((t-.035)/.055);
+      let rise=Math.max(0,zCrest-hoodSurface)*bell;
       if(z>zCowl) {
         const glassFadeZ=smoother((z-zCowl)/.24);
         const glassEdge=VH.Cabins.halfWidth(car,c,c.belt)-c.pillar*.65;
@@ -5044,19 +5215,28 @@ VH.VehicleGeometry=(()=>{
     return res;
   }
   function inArch(car,x,y,z,voxel=0) {
-    const g=spec(car),ax=Math.abs(x),half=voxel*.54;
+    const g=spec(car),ax=Math.abs(x),half=voxel*.51;
     const tireR=car.radius+g.clearance;
+    const camberPad=car.id==='drift'?.024:0;
     for(let axle=0;axle<2;axle++) {
       const dz=z-g.wheelZ[axle];
-      if(Math.abs(dz)>tireR+g.tireWidth*.5+half+.02)continue;
+      if(Math.abs(dz)>tireR+g.tireWidth*.5+voxel*.72+.03)continue;
       const dx=ax-g.track/2;
+      if(dx>-g.tireWidth*.45) {
+        const effY=y<car.radius?lerp(car.radius,y,.82):y;
+        const qz0=Math.max(0,Math.abs(dz)-half);
+        const qy0=Math.max(0,Math.abs(effY-car.radius)-half);
+        if(Math.hypot(qz0,qy0)<tireR+.003)return true;
+      }
       const angles=axle===0?[-.6,-.4,-.2,0,.2,.4,.6]:[0];
       for(const angle of angles) {
         const cs=Math.cos(angle),sn=Math.sin(angle);
+        const rotHalf=voxel>.06?(Math.abs(cs)+Math.abs(sn))*voxel*.51:half;
+        const halfW=g.tireWidth*.5+.020+camberPad+rotHalf;
         const localX=cs*dx-sn*dz,localZ=sn*dx+cs*dz;
-        if(localX<=-(g.tireWidth*.5+.032+half))continue;
-        const qz=Math.max(0,Math.abs(localZ)-half);
-        const qy=Math.max(0,Math.abs(y-car.radius)-half);
+        if(localX<=-halfW||localX>=halfW)continue;
+        const qz=Math.max(0,Math.abs(localZ)-rotHalf);
+        const qy=Math.max(0,Math.abs(y-car.radius)-half-(voxel>.06?camberPad*.5:0));
         if(Math.hypot(qz,qy)<tireR)return true;
       }
     }
@@ -5075,6 +5255,7 @@ VH.LampSpec=(()=>{
   const PRESETS={
     hachi:{t:.135,x:.245,w:.170,depth:.28,angle:52,duration:.62},
     kitsune:{t:.145,x:.255,w:.180,depth:.32,angle:48,duration:.58},
+    homura:{t:.148,x:.262,w:.172,depth:.29,angle:46,duration:.56},
     shuto:{t:.125,x:.245,w:.170,depth:.31,angle:55,duration:.66},
     cecil:{t:.140,x:.250,w:.180,depth:.27,angle:58,duration:.60}
   };
@@ -5194,41 +5375,86 @@ VH.CarModels = (() => {
     return result;
   }
   function generateBody(car, size, mats) {
+    const rotary=car.type==='rotaryCoupe';
     const c=VH.Cabins.get(car),shape=VH.VehicleGeometry.spec(car),lamp=VH.LampSpec.get(car,size);
     const nx=Math.ceil(car.width/size),ny=Math.ceil((car.height+.1)/size),nz=Math.ceil(car.length/size);
-    const lidGrids=lamp.kind==='popup'?[new Uint8Array(nx*ny*nz),new Uint8Array(nx*ny*nz)]:null;
+    const useWell=lamp.kind==='popup'&&(!rotary||size<.08);
+    const lidGrids=useWell?[new Uint8Array(nx*ny*nz),new Uint8Array(nx*ny*nz)]:null;
     const grid=new Uint8Array(nx*ny*nz),ox=-nx*size/2,oz=-nz*size/2;
-    const bottom=.20+c.lift;
+    const bottom=(rotary?.175:.20)+c.lift;
     const shell=Math.max(.065,size*.85);
     const halfNx=Math.floor((nx-1)/2);
     for(let z=0;z<nz;z++) {
       const wz=oz+(z+.5)*size,t=wz/car.length+.5;
       const section=sectionAt(car,t),roof=VH.Cabins.roofAt(c,t);
       const tops=new Float32Array(halfNx+1);
-      for(let x=0;x<=halfNx;x++)tops[x]=VH.VehicleGeometry.height(car,Math.abs(ox+(x+.5)*size),wz);
+      for(let x=0;x<=halfNx;x++) {
+        const axCell=Math.abs(ox+(x+.5)*size);
+        let hTop=VH.VehicleGeometry.height(car,axCell,wz);
+        if(rotary&&size>=.10) {
+          const nearFront=Math.abs(wz-shape.wheelZ[0])<car.radius+size*.95;
+          const nearRear=Math.abs(wz-shape.wheelZ[1])<car.radius+size*.95;
+          if(size<.15&&(nearFront||nearRear)&&axCell>shape.track/2-shape.tireWidth*.65) {
+            hTop=Math.max(hTop,.76);
+          } else if(t>.02&&t<.96)hTop=Math.max(hTop,size<.15?.755:size<.30?.72:.65);
+        }
+        tops[x]=hTop;
+      }
       for(let y=0;y<ny;y++) {
         const wy=(y+.5)*size;
-        const cabW=VH.Cabins.halfWidth(car,c,wy);
+        const rearPinch=rotary&&t>.55?1-.135*VH.VehicleGeometry.smoother((t-.55)/.31):1;
+        const cabW=VH.Cabins.halfWidth(car,c,wy)*rearPinch;
         for(let x=0;x<=halfNx;x++) {
           const mx=nx-1-x,ax=Math.abs(ox+(x+.5)*size);
           const baseTop=tops[x];
           const u=(wy-bottom)/Math.max(.1,baseTop-bottom);
-          const roundedBottom=1-.14*Math.pow(Math.max(0,1-u*3),2);
-          const lowerWidth=section.w*roundedBottom;
+          const roundedBottom=1-(rotary?.11:.14)*Math.pow(Math.max(0,1-u*3),2);
+          let lowerWidth=section.w*roundedBottom;
+          let darkRecess=false;
+          if(rotary) {
+            const uPlan=clamp(ax/Math.max(.12,section.w),0,1);
+            const frontArc=.046*Math.pow(uPlan,2.15);
+            const rearArc=1-.042*Math.pow(uPlan,2.05);
+            // Oval nose & tail planform + rounded vertical bumper profile
+            const noseUnder=size<=.10&&wy<.215?.016*(.215-wy)/.04:0;
+            if(t<frontArc+noseUnder||t>rearArc)continue;
+            if(size<=.10) {
+              // Sculpted 3-port FD3S Spirit R front bumper openings (center radiator + L/R oil coolers)
+              if(wy>=.215&&wy<=.355) {
+                const inCenterMouth=ax<car.width*.205;
+                const inSideDuct=ax>car.width*.258&&ax<car.width*.408;
+                if((inCenterMouth||inSideDuct)&&t<frontArc+.026)continue;
+                if((inCenterMouth||inSideDuct)&&t<frontArc+.045)darkRecess=true;
+              }
+              // Subtle side lower aero scallop between wheel arches
+              if(t>.31&&t<.66&&wy>.255&&wy<.50) {
+                const sBell=Math.sin((t-.31)/.35*Math.PI)*Math.sin((wy-.255)/.245*Math.PI);
+                lowerWidth-=.024*sBell;
+              }
+              // Rear sculpted lower diffuser & smoked full-width tail-garnish recess
+              if(wy<.345&&ax<car.width*.35&&t>rearArc-.020)continue;
+              if(wy<.355&&ax<car.width*.36&&t>rearArc-.035)darkRecess=true;
+              if(wy>=.615&&wy<=.725&&ax<car.width*.395) {
+                if(t>rearArc-.010)continue;
+                if(t>rearArc-.026)darkRecess=true;
+              }
+            }
+          }
           const lower=wy>=bottom&&wy<=baseTop&&ax<lowerWidth;
           const cabT=t>=c.front&&t<=c.rear;
-          const upper=cabT&&wy>=c.belt-.04&&wy<=roof&&ax<=cabW;
+          const roofCrown=rotary?roof-.044*Math.pow(clamp(ax/Math.max(.12,cabW),0,1),2.3):roof;
+          const upper=cabT&&wy>=c.belt-.04&&wy<=roofCrown&&ax<=cabW;
           if(!lower&&!upper)continue;
           // Hollow the passenger cell while keeping outer doors and inner wheel-houses intact.
           const archLiner=VH.VehicleGeometry.inArch(car,ax,wy,wz,size+.135);
           const maxHollowX=Math.min(cabW,lowerWidth)-shell;
           const inside=cabT&&t>c.front+.025&&t<c.rear-.025&&ax<maxHollowX
-            &&wy>c.floor&&wy<roof-shell&&!archLiner;
+            &&wy>c.floor&&wy<roofCrown-shell&&!archLiner;
           if(inside)continue;
-          // The roadster and buggy have genuinely open passenger cells, not painted roofs.
+          // The roadster has genuinely open passenger cells, not painted roofs.
           if(c.kind!=='closed'&&wy>c.belt&&t>=c.frontTop+.012&&t<c.rear-.025&&!archLiner)continue;
           if(VH.VehicleGeometry.inArch(car,ax,wy,wz,size))continue;
-          if(VH.LampSpec.inWell(lamp,ax,wy,wz,size)) {
+          if(useWell&&VH.LampSpec.inWell(lamp,ax,wy,wz,size)) {
             const lidThick=wz<lamp.z-.015?size*1.65:size;
             if(lower&&wy+lidThick>baseTop&&wy>lamp.wellFloor+.09) {
               lidGrids[0][x+nx*(y+ny*z)]=1;
@@ -5237,11 +5463,11 @@ VH.CarModels = (() => {
             continue;
           }
           if(c.bedStart&&t>c.bedStart&&t<.96&&wy>.50+c.lift&&ax<car.width*.40&&!archLiner)continue;
-          let mat=1;
+          let mat=darkRecess?3:1;
           if(archLiner&&wy<baseTop-size*1.05&&ax<lowerWidth-size*1.1)mat=3;
           const frontGlass=t>c.front+.010&&t<c.frontTop-.012;
           const rearGlass=t>c.rearTop+.018&&t<c.rear-.018;
-          const onSlope=wy>roof-shell*1.65;
+          const onSlope=wy>roofCrown-shell*1.65;
           const glassWidth=ax<cabW-c.pillar*.70;
           if(upper&&t>=c.front&&t<=c.front+.022&&wy>c.belt-.01&&wy<=c.belt+.036&&glassWidth)mat=4;
           if(upper&&wy>c.belt+.030) {
@@ -5250,10 +5476,15 @@ VH.CarModels = (() => {
             const aperture=VH.Cabins.aperture(car,c,t,wy);
             if(aperture.glass&&ax>cabW-shell*1.6)mat=aperture.edge?4:2;
           }
-          if(wy<bottom+.07)mat=3;
+          if(wy<bottom+(rotary&&size>.15?0:rotary?.052:.07))mat=3;
           if(car.id==='hachi'&&wy<Math.min(.51,baseTop-size*1.15))mat=3;
-          const sideSkin=ax>(wy>c.belt?cabW-shell*1.6:lowerWidth-shell);
-          const isDoor=t>c.doorFront&&t<c.doorRear&&sideSkin&&wy>bottom+.13&&wy<roof-.09;
+          const uCab=clamp((wy-c.belt)/Math.max(.1,c.roof-c.belt),0,1);
+          const doorFrontT=wy<=c.belt?c.doorFront:Math.max(c.doorFront,THREE.MathUtils.lerp(c.front,c.frontTop,uCab)+.032);
+          const doorBottom=Math.max(bottom+.12,c.floor+.035);
+          const doorTop=c.kind==='closed'?roofCrown-.085:c.belt+.015;
+          const doorPanel=!archLiner?ax>=maxHollowX:ax>lowerWidth-shell;
+          const isDoor=t>doorFrontT&&t<c.doorRear&&doorPanel&&wy>doorBottom&&wy<doorTop;
+          if(isDoor&&wy<c.belt-.025&&ax<lowerWidth-size*1.05)mat=3;
           grid[x+nx*(y+ny*z)]=mat+(isDoor&&x!==mx?2:0)*8;
           if(mx!==x)grid[mx+nx*(y+ny*z)]=mat+(isDoor?1:0)*8;
         }
@@ -5264,12 +5495,20 @@ VH.CarModels = (() => {
       const wz=oz+(z+.5)*size, t=(wz+car.length/2)/car.length;
       let shade=1;
       if(material===1&&(Math.abs(t-c.doorFront)<size/car.length*.45||Math.abs(t-c.doorRear)<size/car.length*.45)) shade=.56;
+      if(rotary&&!useWell&&material===1) {
+        const ax=Math.abs(ox+(x+.5)*size);
+        const onLidBorder=Math.abs(Math.abs(ax-lamp.x)-lamp.width*.5)<size*.55&&wz>lamp.z-lamp.depth-size*.4&&wz<lamp.z+size*.4;
+        const onLidEnds=(Math.abs(wz-(lamp.z-lamp.depth))<size*.52||Math.abs(wz-lamp.z)<size*.52)&&Math.abs(ax-lamp.x)<lamp.width*.52;
+        if(onLidBorder||onLidEnds)shade=.72;
+      }
       return [shade,shade,shade];
     };
     const chunks=gridMesh(grid,[nx,ny,nz],size,[ox,0,oz],colors);
     const root=new THREE.Group(), doors=[new THREE.Group(),new THREE.Group()];
-    doors[0].position.set(car.width*.43,0,VH.Cabins.zAt(car,c.doorFront));
-    doors[1].position.set(-car.width*.43,0,VH.Cabins.zAt(car,c.doorFront));
+    doors[0].name='right door';doors[1].name='left door';
+    const hingeX=Math.min(car.width*.47,sectionAt(car,c.doorFront).w-size*.55);
+    doors[0].position.set(hingeX,0,VH.Cabins.zAt(car,c.doorFront));
+    doors[1].position.set(-hingeX,0,VH.Cabins.zAt(car,c.doorFront));
     root.add(...doors);
     for(const [key,data] of chunks) {
       const group=Math.floor(key/8), mat=key%8;
@@ -5284,7 +5523,14 @@ VH.CarModels = (() => {
       mesh.receiveShadow=true;
       mesh.userData.voxelBody=true;
     }
-    const lidData=lidGrids?.map(g=>gridMesh(g,[nx,ny,nz],size,[ox,0,oz],()=>[1,1,1]).get(1));
+    const lidColor=rotary?(x,y,z)=>{
+      const ax=Math.abs(ox+(x+.5)*size),wz=oz+(z+.5)*size;
+      const nearX=Math.abs(Math.abs(ax-lamp.x)-lamp.width*.5)<size*.62;
+      const nearZ=wz<lamp.wellFront+size*.85||wz>lamp.z-size*.65;
+      const shade=nearX||nearZ?.74:1;
+      return [shade,shade,shade];
+    }:()=>[1,1,1];
+    const lidData=lidGrids?.map(g=>gridMesh(g,[nx,ny,nz],size,[ox,0,oz],lidColor).get(1));
     root.userData.vehicleId=car.id;
     return {root,doors,cabin:c,voxelSize:size,lampSpec:lamp,lidData,
       voxelGrid:{data:grid,nx,ny,nz,ox,oz,size},geometrySpec:shape};
@@ -5381,11 +5627,12 @@ VH.CarMaterials = {
       rubber:new THREE.MeshStandardMaterial({color:0x13191a,roughness:.96,vertexColors:true}),
       carbon:new THREE.MeshStandardMaterial({color:0x161d1c,metalness:.3,roughness:.38}),
       silver:new THREE.MeshStandardMaterial({color:0xb4bab9,metalness:1,roughness:.24}),
-      wheel:new THREE.MeshStandardMaterial({color:car.id==='sora'?0xb19a4d:0x9b9f99,metalness:1,roughness:.25}),
+      wheel:new THREE.MeshStandardMaterial({color:car.id==='sora'?0xb19a4d:car.id==='homura'?0x575f66:0x9b9f99,metalness:.92,roughness:.26}),
+      defaultWheelColor:car.id==='sora'?'#b19a4d':car.id==='homura'?'#575f66':'#9b9f99',
       dark:new THREE.MeshStandardMaterial({color:0x0d1518,roughness:.6}),
       black:new THREE.MeshStandardMaterial({color:0x20292a,roughness:.5}),
-      seat:new THREE.MeshStandardMaterial({color:0x313c3c,roughness:.91}),
-      caliper:new THREE.MeshStandardMaterial({color:0xc79539,metalness:.35,roughness:.38}),
+      seat:new THREE.MeshStandardMaterial({color:car.id==='homura'?0x7a2326:0x313c3c,roughness:.91}),
+      caliper:new THREE.MeshStandardMaterial({color:car.id==='homura'?0xc92a2a:0xc79539,metalness:.35,roughness:.38}),
       disc:new THREE.MeshStandardMaterial({color:0x6d7776,metalness:.85,roughness:.4}),
       white:new THREE.MeshStandardMaterial({color:0xd7dece,roughness:.48}),
       red:new THREE.MeshStandardMaterial({color:0xa11117,emissive:0xff1922,emissiveIntensity:.7,metalness:.2,roughness:.23}),
@@ -5418,6 +5665,9 @@ VH.CarMaterials = {
     mats[1].metalness=[0,.58,.35,0,1][s.finish];
     mats[1].roughness=[.34,.29,.25,.90,.08][s.finish];
     mats[1].clearcoat=s.finish===3?0:1;
+    const wSpec=VH.WheelColors?.[s.wheelColor]?.[0]||'auto';
+    const wHex=wSpec==='auto'?(mats.defaultWheelColor||'#9b9f99'):wSpec;
+    mats.wheel.color.setRGB(...VH.Math.hex(wHex),THREE.SRGBColorSpace);
     mats.head.emissiveIntensity=s.lights?3.0:0;
     mats.red.emissiveIntensity=s.lights?1.5:.08;
     if(mats.shader){mats.shader.uniforms.vhDirt.value=s.dirt;mats.shader.uniforms.vhFinish.value=s.finish;}
@@ -5475,8 +5725,103 @@ VH.CarParts = (()=>{
     parent.add(mesh);
     return mesh;
   }
+  function buildRotaryCoupe(car,mats,model,g) {
+    const {width:w,length:l}=car,c=model.cabin,lod=model.voxelSize;
+    const axles=VH.VehicleGeometry.spec(car);
+    const noseZ=ax=>{const u=VH.Math.clamp(ax/(w*.41),0,1);return (-l/2)+(.046*Math.pow(u,2.15))*l;};
+    const tailZ=ax=>{const u=VH.Math.clamp(ax/(w*.44),0,1);return (l/2)-(.042*Math.pow(u,2.05))*l;};
+    // Contoured 3-piece aerodynamic front lip spoiler integrated flush under bumper bottom (y=0.175)
+    box(g,mats.carbon,[0,.168,noseZ(0)+.085],[w*.45,.038,.20],'front lip centre');
+    for(const side of [-1,1]) {
+      box(g,mats.carbon,[side*w*.312,.170,noseZ(w*.312)+.092],[w*.24,.038,.19],'front lip wing',[0,side*.21,0]);
+      box(g,mats.carbon,[side*w*.422,.192,noseZ(w*.41)+.125],[.026,.068,.14],'front lip endplate',[0,side*.16,0]);
+    }
+    // Wide unobstructed center radiator mouth & L/R Spirit R twin oil-cooler intake vanes
+    box(g,mats.dark,[0,.275,noseZ(0)+.135],[w*.41,.125,.08],'centre radiator housing');
+    if(lod<=.20)for(const yOff of [-.028,.0,.028])box(g,mats.black,[0,.275+yOff,noseZ(0)+.108],[w*.39,.010,.04],'radiator vane');
+    // Original geometric rotary-triangle crest on smooth nose cone
+    box(g,mats.silver,[0,.482,noseZ(0)+.014],[.044,.040,.016],'rotary crest outer',[.42,0,Math.PI/4]);
+    box(g,mats.dark,[0,.483,noseZ(0)+.010],[.022,.020,.016],'rotary crest inner',[.42,0,Math.PI/4]);
+    for(const side of [-1,1]) {
+      const dx=w*.332,dz=noseZ(dx);
+      box(g,mats.dark,[side*dx,.278,dz+.112],[w*.145,.12,.08],'oil cooler duct',[0,side*.18,0]);
+      if(lod<=.20)for(const vOff of [-.024,.018])box(g,mats.black,[side*dx,.278+vOff,dz+.086],[w*.13,.010,.035],'oil cooler slat',[0,side*.18,0]);
+      // Sleek FD3S Spirit R horizontal combination position + turn indicator lamps
+      box(g,mats.dark,[side*w*.33,.384,dz+.055],[w*.155,.042,.045],'combo lamp housing',[0,side*.19,0]);
+      box(g,mats.head,[side*w*.295,.384,dz+.037],[w*.072,.026,.022],'position lamp',[0,side*.19,0]);
+      box(g,mats.amber,[side*w*.368,.384,dz+.049],[w*.068,.026,.022],'turn indicator',[0,side*.19,0]);
+      if(lod<=.10)cylinder(g,mats.head,[side*w*.232,.265,noseZ(w*.232)+.058],.022,.022,'driving fog lamp',2);
+      // Low sculpted side sill skirt & front fender extractor vent
+      const skirtFront=axles.wheelZ[0]+axles.archRadius+.035,skirtRear=axles.wheelZ[1]-axles.archRadius-.035;
+      box(g,mats.carbon,[side*w*.448,.192,(skirtFront+skirtRear)/2],[.058,.052,skirtRear-skirtFront],'aero side sill');
+      const ventZ=-l*.172,ventX=VH.CarModels.sectionAt(car,ventZ/l+.5).w-.010;
+      box(g,mats.dark,[side*ventX,.43,ventZ],[.024,.125,.125],'fender extractor vent',[0,0,side*-.06]);
+      // Sleek aero door mirror mounted at front window corner + FD3S upper-beltline flush handle
+      const door=model.doors[side>0?0:1];
+      const mirrorT=c.doorFront+.044,mirrorZ=VH.Cabins.zAt(car,mirrorT),mirrorY=c.belt+.042;
+      const surfX=VH.Cabins.halfWidth(car,c,mirrorY);
+      const mirrorGroup=new THREE.Group();
+      mirrorGroup.name=side>0?'right mirror':'left mirror';
+      mirrorGroup.userData.doorMounted=true;
+      mirrorGroup.position.set(side*surfX-door.position.x,mirrorY-door.position.y,mirrorZ-door.position.z);
+      door.add(mirrorGroup);
+      box(mirrorGroup,mats.dark,[side*.038,-.010,.008],[.086,.024,.056],'mirror aero base',[0,side*-.12,side*.16]);
+      box(mirrorGroup,mats[1],[side*.104,.008,.012],[.124,.074,.096],'mirror aero shell',[0,side*-.10,0]);
+      box(mirrorGroup,mats.silver,[side*.104,.008,.060],[.098,.054,.008],'mirror glass',[0,side*-.10,0]);
+      const hT=c.doorRear-.032,hZ=VH.Cabins.zAt(car,hT),hX=VH.Cabins.halfWidth(car,c,c.belt+.015)+.008;
+      const handlePos=new THREE.Vector3(side*hX,c.belt-.012,hZ).sub(door.position);
+      box(door,mats.dark,handlePos.toArray(),[.020,.050,.092],'flush coupe door handle');
+      // Inboard wheelhouse coilover suspension detail (safely clear of steered tyres)
+      if(lod<=.20)for(const axle of [0,1]) {
+        const wz=axles.wheelZ[axle],inX=side*(axles.track/2-axles.tireWidth*.68);
+        cylinder(g,mats.silver,[inX,car.radius+.10,wz],.016,.19,'suspension damper',1);
+        cylinder(g,mats.caliper,[inX,car.radius+.12,wz],.029,.10,'coilover spring',1);
+        box(g,mats.dark,[inX+side*.05,car.radius-.04,wz],[.12,.024,.055],'lower wishbone');
+      }
+      // FD3S signature smoked rounded capsule tail-lamp cluster with twin glowing circular rings
+      const tx=w*.272,tz=tailZ(tx);
+      box(g,mats.dark,[side*tx,.668,tz-.010],[w*.255,.102,.048],'smoked tail capsule',[0,side*-.15,0]);
+      for(const rOff of [-.065,.042]) {
+        const lx=tx+rOff,lz=tailZ(lx);
+        cylinder(g,mats.red,[side*lx,.668,lz+.010],.037,.020,'round tail lamp',2);
+        cylinder(g,mats.dark,[side*lx,.668,lz+.017],.016,.015,'tail ring core',2);
+      }
+      box(g,mats.amber,[side*(tx-.132),.668,tailZ(tx-.132)+.009],[.040,.032,.018],'rear turn lamp',[0,side*-.08,0]);
+      box(g,mats.white,[side*(tx-.170),.654,tailZ(tx-.170)+.009],[.026,.020,.018],'reverse lamp');
+    }
+    // Full-width smoked center taillight garnish & third brake lamp
+    box(g,mats.dark,[0,.668,tailZ(0)-.008],[w*.33,.090,.040],'smoked centre garnish');
+    box(g,mats.red,[0,.710,tailZ(0)+.009],[w*.15,.013,.016],'centre brake strip');
+    box(g,mats.silver,[0,.575,tailZ(0)+.006],[.040,.036,.012],'rear rotary crest',[0,0,Math.PI/4]);
+    // Spirit R Type A body-coloured pedestal rear spoiler (recolours seamlessly with body paint!)
+    const spZ=l*.412,spY=.815;
+    const wing=new THREE.Group();wing.name='spirit rear spoiler';wing.position.set(0,spY+.118,spZ);g.add(wing);
+    for(const side of [-1,1]) {
+      box(g,mats[1],[side*w*.355,spY+.052,spZ-.008],[.044,.128,.18],'spoiler pedestal',[.10,0,side*-.10]);
+      box(wing,mats[1],[side*w*.385,-.004,.005],[.032,.062,.21],'spoiler end cap',[.04,0,side*-.06]);
+    }
+    box(wing,mats[1],[0,.010,0],[w*.77,.034,.20],'spoiler main blade',[.06,0,0]);
+    box(wing,mats.carbon,[0,.022,.092],[w*.74,.010,.024],'spoiler gurney lip',[.14,0,0]);
+    model.wing=wing;
+    // Tucked rear under-diffuser & twin sport exhaust (flush within rear bumper contour)
+    const rz0=tailZ(0);
+    box(g,mats.dark,[0,.240,rz0-.085],[w*.70,.125,.14],'rear aero diffuser');
+    for(let i=-2;i<=2;i++)box(g,mats.carbon,[i*w*.112,.212,rz0-.055],[.018,.078,.14],'diffuser vortex fin');
+    for(const side of [-1,1]) {
+      const exX=side*w*.295,exZ=tailZ(w*.295);
+      cylinder(g,mats.silver,[exX,.232,exZ-.025],.048,.12,'sport exhaust tip',2);
+      cylinder(g,mats.dark,[exX,.232,exZ+.032],.034,.014,'exhaust bore',2);
+    }
+    const fPlate=plate(g,mats,car,noseZ(0)-.008,true);fPlate.position.set(0,.405,noseZ(0)-.004);fPlate.rotation.x=-.14;fPlate.scale.set(.78,.78,1);
+    const rPlate=plate(g,mats,car,rz0+.005,false);rPlate.position.y=.465;rPlate.scale.set(.88,.88,1);
+    model.root.add(g);model.details=g;
+    VH.Interiors.build(car,mats,model,{box,cylinder,tube});
+    VH.Headlights.build(car,mats,model,{box,cylinder,tube});
+    return g;
+  }
   function build(car,mats,model) {
     const g=new THREE.Group();g.name='details';
+    if(car.type==='rotaryCoupe')return buildRotaryCoupe(car,mats,model,g);
     const {width:w,length:l,height:h,radius:r}=car;
     const front=-l/2-.015,rear=l/2+.015;
     const c=model.cabin,lift=c.lift;
@@ -5508,11 +5853,25 @@ VH.CarParts = (()=>{
       const skirtRear=axles.wheelZ[1]-axles.archRadius-.04;
       box(g,mats.carbon,[side*w*.48,.24+lift,(skirtFront+skirtRear)/2],
         [.07,.10,Math.max(.15,skirtRear-skirtFront)],'side skirt');
-      const mirrorZ=VH.Cabins.zAt(car,c.frontTop-.025),mirrorY=c.belt+.08;
-      box(g,mats.dark,[side*w*.51,mirrorY-.02,mirrorZ],[.15,.035,.08],'mirror stalk');
-      box(g,mats[1],[side*w*.58,mirrorY,mirrorZ],[.17,.105,.17],'mirror housing');
-      box(g,mats.silver,[side*w*.58,mirrorY,mirrorZ+.088],[.125,.065,.008],'mirror glass');
       const door=model.doors[side>0?0:1];
+      const bodyMirror=false;
+      const mirrorT=bodyMirror?c.front+.022:Math.max(c.doorFront+.038,Math.min(c.frontTop-.015,c.doorRear-.055));
+      const mirrorZ=VH.Cabins.zAt(car,mirrorT);
+      const mirrorY=c.kind==='open'?c.belt-.018:c.belt+.055;
+      const surfX=mirrorY>c.belt?VH.Cabins.halfWidth(car,c,mirrorY):VH.CarModels.sectionAt(car,mirrorT).w;
+      const mirrorGroup=new THREE.Group();
+      mirrorGroup.name=side>0?'right mirror':'left mirror';
+      mirrorGroup.userData.doorMounted=!bodyMirror;
+      if(bodyMirror) {
+        mirrorGroup.position.set(side*surfX,mirrorY,mirrorZ);
+        g.add(mirrorGroup);
+      } else {
+        mirrorGroup.position.set(side*surfX-door.position.x,mirrorY-door.position.y,mirrorZ-door.position.z);
+        door.add(mirrorGroup);
+      }
+      box(mirrorGroup,mats.dark,[side*.042,-.012,0],[.095,.028,.052],'mirror stalk',[0,0,side*.14]);
+      box(mirrorGroup,mats[1],[side*.115,.006,.006],[.135,.088,.105],'mirror housing');
+      box(mirrorGroup,mats.silver,[side*.115,.006,.060],[.108,.064,.008],'mirror glass');
       const handle=new THREE.Vector3(side*(VH.CarModels.sectionAt(car,c.doorRear-.035).w+.014),c.belt-.08,VH.Cabins.zAt(car,c.doorRear-.035)).sub(door.position);
       box(door,mats.silver,handle.toArray(),[.025,.035,.13],'door handle');
       if(['coupe','super','hyper','proto'].includes(car.type)) {
@@ -5542,13 +5901,6 @@ VH.CarParts = (()=>{
       for(const side of [-1,1])tube(g,mats.silver,[side*w*.35,h+.04,-l*.12],[side*w*.35,h+.04,l*.35],.022);
       for(let i=0;i<4;i++)box(g,mats.dark,[0,h+.09,-l*.1+i*.35],[w*.77,.04,.06],'roof rack');
     }
-    if(car.type==='buggy') {
-      for(const side of [-1,1]) {
-        tube(g,mats.caliper,[side*w*.35,.55,-l*.24],[side*w*.32,1.3,-.1],.032);
-        tube(g,mats.caliper,[side*w*.32,1.3,-.1],[side*w*.35,.55,l*.3],.032);
-      }
-      tube(g,mats.caliper,[-w*.32,1.3,-.1],[w*.32,1.3,-.1],.032);
-    }
     if(car.type==='keiTruck'||car.type==='pickup') {
       const start=VH.Cabins.zAt(car,c.bedStart);
       box(g,mats[1],[0,.67+lift,l*.48],[w*.92,.29,.045],'tailgate');
@@ -5568,7 +5920,7 @@ VH.CarParts = (()=>{
 // ==== Voxel pop-up mechanism, fixed lamps and interruption-safe animation / LampSpec, CarModels / VH.Headlights ====
 VH.Headlights=(()=>{
   function makeUnit(car,p,side,mats,model) {
-    const step=.025,width=p.wellHalf*2;
+    const step=car.type==='rotaryCoupe'&&model.voxelSize>=.20?.05:.025,width=p.wellHalf*2;
     const reach=p.z-p.wellFront,back=p.wellRear-p.z;
     const nx=Math.ceil(width/step),ny=Math.ceil((p.height+.23)/step),nz=Math.ceil((reach+back+.05)/step);
     const ox=-nx*step/2,oy=-p.height-.04,oz=-reach-.025;
@@ -5579,7 +5931,8 @@ VH.Headlights=(()=>{
       for(let y=0;y<ny;y++) {
         const ly=oy+(y+.5)*step;
         const wx=side*p.x+lx,wy=p.hingeY+cs*ly-sn*lz,wz=p.z+sn*ly+cs*lz;
-        const surface=Math.round(VH.VehicleGeometry.height(car,wx,wz)/.05)*.05+.002;
+        const sz=car.type==='rotaryCoupe'&&model.voxelSize>=.20?model.voxelSize:.05;
+        const surface=(sz>.05?Math.floor(VH.VehicleGeometry.height(car,wx,wz)/sz)*sz:Math.round(VH.VehicleGeometry.height(car,wx,wz)/.05)*.05)+.002;
         const housing=Math.abs(lx)<p.width/2&&ly>=-p.height&&wy<surface-.072
           &&lz>=-p.depth-Math.tan(p.openAngle)*ly&&lz<.002;
         if(housing)grid[x+nx*(y+ny*z)]=3;
@@ -5587,12 +5940,14 @@ VH.Headlights=(()=>{
     }
     const pivot=new THREE.Group();pivot.name='popup unit '+(side>0?'right':'left');
     pivot.position.set(side*p.x,p.hingeY,p.z);pivot.rotation.x=p.closedAngle;
-    const chunks=VH.CarModels.gridMesh(grid,[nx,ny,nz],step,[ox,oy,oz],()=>[1,1,1]);
-    chunks.forEach((data,id)=>{
-      const mesh=new THREE.Mesh(VH.CarModels.makeGeometry(data),id===1?mats[1]:mats.dark);
-      mesh.name=id===1?'conformal voxel lid':'voxel lamp housing';mesh.castShadow=true;pivot.add(mesh);
-    });
     const cap=model.lidData?.[side>0?1:0];
+    if(cap||car.type!=='rotaryCoupe') {
+      const chunks=VH.CarModels.gridMesh(grid,[nx,ny,nz],step,[ox,oy,oz],()=>[1,1,1]);
+      chunks.forEach((data,id)=>{
+        const mesh=new THREE.Mesh(VH.CarModels.makeGeometry(data),id===1?mats[1]:mats.dark);
+        mesh.name=id===1?'conformal voxel lid':'voxel lamp housing';mesh.castShadow=true;pivot.add(mesh);
+      });
+    }
     if(cap) {
       const geometry=VH.CarModels.makeGeometry(cap);
       const closedMatrix=new THREE.Matrix4().makeRotationX(p.closedAngle);
@@ -5600,6 +5955,15 @@ VH.Headlights=(()=>{
       geometry.applyMatrix4(closedMatrix.invert());
       const lid=new THREE.Mesh(geometry,mats[1]);lid.name='conformal voxel lid';
       lid.castShadow=true;lid.receiveShadow=true;pivot.add(lid);
+    } else if(car.type==='rotaryCoupe') {
+      const sz=model.voxelSize;
+      const hGrid=sz<.15?.755:sz<.30?.72:.65;
+      const coarseTop=(Math.floor(hGrid/sz-.5)+1)*sz;
+      pivot.position.y=coarseTop+.003;
+      const border=VH.CarParts.box(pivot,mats.dark,[0,0,-p.depth*.5],[p.width+.016,.010,p.depth+.016],'popup seam trim');
+      border.rotation.x=-p.closedAngle;
+      const lid=VH.CarParts.box(pivot,mats[1],[0,.005,-p.depth*.5],[p.width,.012,p.depth],'conformal voxel lid');
+      lid.rotation.x=-p.closedAngle;
     }
     return pivot;
   }
@@ -5656,7 +6020,7 @@ VH.Headlights=(()=>{
       beams.push(addOptics(pivot,p,mats,parts,car));
       model.root.add(pivot);model.popups.push(pivot);
       // Deep, unlit storage floor: lid and lens remain real geometry during the full sweep.
-      parts.box(model.root,mats.dark,[side*p.x,p.wellFloor-.015,(p.wellFront+p.wellRear)/2],
+      if(model.lidData)parts.box(model.root,mats.dark,[side*p.x,p.wellFloor-.015,(p.wellFront+p.wellRear)/2],
         [p.wellHalf*2,.025,p.wellRear-p.wellFront],'headlight storage floor');
     }
     model.lightSystem={kind:'popup',phase:0,velocity:0,beams};
@@ -5674,7 +6038,10 @@ VH.Headlights=(()=>{
     }
     if(Math.abs(a.phase-target)<.0004&&Math.abs(a.velocity)<.01){a.phase=target;a.velocity=0;}
     const angle=THREE.MathUtils.lerp(p.closedAngle,p.openAngle,a.phase);
-    model.popups.forEach(unit=>{unit.rotation.x=angle;});
+    model.popups.forEach(unit=>{
+      unit.rotation.x=angle;
+      if(!model.lidData&&model.car.type==='rotaryCoupe')unit.children.forEach(ch=>{if(ch.name==='tilted lens carrier')ch.visible=a.phase>.04;});
+    });
     const gate=on?VH.VehicleGeometry.smoother((a.phase-.73)/.24):0;
     model.mats.popup.emissiveIntensity=3.2*gate;
     a.beams.forEach(beam=>{beam.intensity=38*gate;});
@@ -5685,21 +6052,25 @@ VH.Headlights=(()=>{
 /* ==== src/js/130_wheels.js ==== */
 // ==== Parametric wheel styles and independent pivots / THREE, CarParts / VH.Wheels ====
 VH.Wheels = (()=>{
-  function buildWheel(car,mats,design) {
+  function buildWheel(car,mats,design,voxelSize=.05) {
     const root=new THREE.Group(),spin=new THREE.Group();root.add(spin);
     const r=car.radius,width=VH.VehicleGeometry.spec(car).tireWidth;
-    const step=r>.5?.065:.035;
-    const nx=Math.ceil(width/step),n=Math.ceil(r*2/step)+2;
+    const step=r>.5?.040:car.type==='rotaryCoupe'?(.020+(voxelSize>.15?.025:voxelSize>.08?.008:0)):.020;
+    const nx=Math.max(6,Math.round(width/(2*step))*2),n=Math.ceil(r/step)*2+2;
     const grid=new Uint8Array(nx*n*n);
-    const oy=-n*step/2;
-    for(let z=0;z<n;z++)for(let y=0;y<n;y++)for(let x=0;x<nx;x++) {
+    const ox=-nx*step/2,oy=-n*step/2;
+    for(let z=0;z<n;z++)for(let y=0;y<n;y++) {
       const yy=oy+(y+.5)*step,zz=oy+(z+.5)*step;
       const radial=Math.hypot(yy,zz);
-      const xx=(x+.5)*step-nx*step/2;
-      const corner=Math.pow(Math.abs(xx)/(width*.55),6)+Math.pow((radial-r*.81)/(r*.19),2);
-      if(radial>r*.58&&radial<r&&corner<1.2)grid[x+nx*(y+n*z)]=1;
+      const outerCorner=Math.hypot(Math.abs(yy)+step*.45,Math.abs(zz)+step*.45);
+      if(radial<=r*.57||outerCorner>r*1.004)continue;
+      for(let x=0;x<nx;x++) {
+        const xx=ox+(x+.5)*step;
+        const corner=Math.pow(Math.abs(xx)/(width*.52),6)+Math.pow((radial-r*.80)/(r*.20),2);
+        if(corner<1.18)grid[x+nx*(y+n*z)]=1;
+      }
     }
-    const meshData=VH.CarModels.gridMesh(grid,[nx,n,n],step,[-nx*step/2,oy,oy],()=>[1,1,1]);
+    const meshData=VH.CarModels.gridMesh(grid,[nx,n,n],step,[ox,oy,oy],()=>[1,1,1]);
     for(const d of meshData.values()) {
       const tire=new THREE.Mesh(VH.CarModels.makeGeometry(d),mats.rubber);
       tire.name='voxel tyre';tire.castShadow=true;spin.add(tire);
@@ -5748,7 +6119,7 @@ VH.Wheels = (()=>{
     if(model.wheels)model.wheels.forEach(w=>{model.root.remove(w);VH.Scene.disposeGeometry(w);});
     model.wheels=[];
     for(const axle of [0,1])for(const side of [-1,1]) {
-      const wheel=buildWheel(car,mats,design);
+      const wheel=buildWheel(car,mats,design,model.voxelSize);
       wheel.position.set(...VH.VehicleGeometry.wheelPose(car,axle,side));
       wheel.scale.x=side;
       wheel.userData.front=axle===0;
@@ -5846,6 +6217,8 @@ VH.Scene = (()=>{
     bloom=new VHThreeExtras.UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.22,.40,1.3);
     composer.addPass(bloom);composer.addPass(new VHThreeExtras.OutputPass());
     addEventListener('resize',resize);
+    addEventListener('orientationchange',()=>setTimeout(resize,60));
+    if(window.visualViewport)window.visualViewport.addEventListener('resize',resize);
     document.getElementById('gl').addEventListener('webglcontextlost',e=>{
       e.preventDefault();VH.UI.toast('描画コンテキストが失われました。ページを再読み込みしてください。',10000);
     });
@@ -5866,7 +6239,7 @@ VH.Scene = (()=>{
     index=(index+VH.Cars.length)%VH.Cars.length;
     const car=VH.Cars[index];
     s.selected=index;
-    if(resetColor){s.paint=VH.Math.hex(car.color);s.wheelDesign=car.wheel;}
+    if(resetColor){s.paint=VH.Math.hex(car.color);s.wheelDesign=car.wheel;s.wheelColor=0;}
     VH.UI.updateCard(car);
     await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
     if(token!==modelToken)return;
@@ -5887,12 +6260,13 @@ VH.Scene = (()=>{
     VH.UI.save();
   }
   function resize() {
+    const vw=innerWidth,vh=Math.max(1,innerHeight);
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,VH.CONFIG.carGfx.pixelRatio));
-    renderer.setSize(innerWidth,innerHeight);
-    camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
-    camera.projectionMatrix.elements[8]=innerWidth<700?0:.22;
+    renderer.setSize(vw,vh);
+    camera.aspect=vw/vh;camera.updateProjectionMatrix();
+    camera.projectionMatrix.elements[8]=vw>1080&&vh>540?.20:0;
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
-    composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);
+    composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(vw,vh);
   }
   function updateModel(dt) {
     const s=VH.State,m=s.model;
@@ -5923,9 +6297,14 @@ VH.Scene = (()=>{
     s.cameraYaw=VH.Math.damp(s.cameraYaw,s.yaw,9,dt);
     s.cameraPitch=VH.Math.damp(s.cameraPitch,s.pitch,9,dt);
     s.cameraDistance=VH.Math.damp(s.cameraDistance,s.distance,8,dt);
-    const d=s.cameraDistance*(innerWidth<700?1.18:1);
-    const targetY=s.model?Math.max(.62,s.model.car.height*.43):.7;
-    camera.position.set(Math.sin(s.cameraYaw)*Math.cos(s.cameraPitch)*d,targetY+Math.sin(s.cameraPitch)*d,-Math.cos(s.cameraYaw)*Math.cos(s.cameraPitch)*d);
+    const aspect=innerWidth/Math.max(1,innerHeight);
+    const aspectScale=aspect<.95?VH.Math.clamp(.96/Math.pow(Math.max(.38,aspect),.56),1,1.62):innerHeight<520?1.10:1;
+    const minSafeD=s.model?Math.max(VH.CONFIG.carGfx.cameraMin,s.model.car.length*.92):VH.CONFIG.carGfx.cameraMin;
+    const d=Math.max(minSafeD,s.cameraDistance)*aspectScale;
+    const baseY=s.model?Math.max(.62,s.model.car.height*.43):.7;
+    const targetY=baseY+(innerHeight<520?-.08:aspect<.65?.06:0);
+    const camY=Math.max(.08,targetY+Math.sin(s.cameraPitch)*d);
+    camera.position.set(Math.sin(s.cameraYaw)*Math.cos(s.cameraPitch)*d,camY,-Math.cos(s.cameraYaw)*Math.cos(s.cameraPitch)*d);
     v3.set(0,targetY,0);camera.lookAt(v3);
     updateModel(dt);
     keyLight.intensity=VH.Math.damp(keyLight.intensity,s.night?.8:4.3,4,dt);
@@ -5952,8 +6331,8 @@ VH.UI=(()=>{
   function save() {
     try {
       localStorage.setItem('voxelFestival.showroom.v1',JSON.stringify({
-        version:1,modelRevision:3,selected:s.selected,paint:s.paint,finish:s.finish,lights:s.lights,lod:s.lod,
-        wheelDesign:s.wheelDesign,quality:VH.CONFIG.carGfx.pixelRatio
+        version:1,modelRevision:3,selected:s.selected,paint:s.paint,finish:s.finish,wheelColor:s.wheelColor,
+        lights:s.lights,lod:s.lod,wheelDesign:s.wheelDesign,quality:VH.CONFIG.carGfx.pixelRatio
       }));
     } catch(e) { /* Sandboxed and file contexts may deny persistence; viewer stays usable. */ }
   }
@@ -5963,6 +6342,7 @@ VH.UI=(()=>{
       if(!data||data.version!==1)return;
       if(Number.isInteger(data.selected))s.selected=VH.Math.clamp(data.selected,0,23);
       if(Number.isInteger(data.finish))s.finish=VH.Math.clamp(data.finish,0,4);
+      if(Number.isInteger(data.wheelColor))s.wheelColor=VH.Math.clamp(data.wheelColor,0,(VH.WheelColors?.length||1)-1);
       if(data.modelRevision===3&&Number.isInteger(data.lod))s.lod=VH.Math.clamp(data.lod,0,3);
       if(typeof data.lights==='boolean')s.lights=data.lights;
       if(Array.isArray(data.paint)&&data.paint.length===3&&data.paint.every(x=>Number.isFinite(x)&&x>=0&&x<=1))s.paint=data.paint;
@@ -5984,7 +6364,7 @@ VH.UI=(()=>{
     $('carName').textContent=name.name;$('carKana').textContent=name.kana;
     $('classBadge').textContent=car.cls+' '+car.pi;
     $('driveBadge').textContent=car.drive;
-    $('categoryBadge').textContent=car.type.toUpperCase();
+    $('categoryBadge').textContent=car.type==='rotaryCoupe'?'ROTARY COUPE':car.type.toUpperCase();
     $('description').textContent=car.description;
     $('power').textContent=car.power.toLocaleString();
     $('mass').textContent=car.mass.toLocaleString();
@@ -6005,6 +6385,8 @@ VH.UI=(()=>{
     $('customPaint').value=color;
     document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('selected',b.dataset.color===color));
     $('finish').value=s.finish;
+    if($('wheelColor'))$('wheelColor').value=s.wheelColor;
+    if($('wheelColorModal'))$('wheelColorModal').value=s.wheelColor;
   }
   function setPaint(hex) { s.paint=VH.Math.hex(hex);updatePaint();save(); }
   function toggle(key,id) { s[key]=!s[key];$(id).classList.toggle('on',s[key]);save(); }
@@ -6029,8 +6411,11 @@ VH.UI=(()=>{
     $('collectionTab').onclick=()=>$('carList').scrollIntoView({block:'nearest'});
     document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
     $('finish').onchange=e=>{s.finish=+e.target.value;save();};
+    const setWheelCol=v=>{s.wheelColor=+v;updatePaint();save();};
+    if($('wheelColor'))$('wheelColor').onchange=e=>setWheelCol(e.target.value);
+    if($('wheelColorModal'))$('wheelColorModal').onchange=e=>setWheelCol(e.target.value);
     $('customPaint').oninput=e=>setPaint(e.target.value);
-    $('resetPaint').onclick=()=>setPaint(VH.Cars[s.selected].color);
+    $('resetPaint').onclick=()=>{s.wheelColor=0;setPaint(VH.Cars[s.selected].color);};
     $('lod').onchange=e=>{s.lod=+e.target.value;VH.Scene.select(s.selected,false).catch(fail);};
     $('wheelDesign').onchange=e=>{
       s.wheelDesign=+e.target.value;
@@ -6046,24 +6431,69 @@ VH.UI=(()=>{
   }
   function bindCamera() {
     const canvas=$('gl');
-    let lastX=0,lastY=0;
+    const pointers=new Map();
+    let lastX=0,lastY=0,lastPinch=0;
+    const pinchDist=()=>{
+      const [a,b]=[...pointers.values()];
+      return a&&b?Math.hypot(b.x-a.x,b.y-a.y):0;
+    };
     canvas.addEventListener('pointerdown',e=>{
-      if(e.button!==0)return;
-      s.dragging=true;lastX=e.clientX;lastY=e.clientY;
-      canvas.setPointerCapture(e.pointerId);
+      if(e.pointerType==='mouse'&&e.button!==0)return;
+      pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      s.dragging=true;
+      try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+      if(pointers.size===1){lastX=e.clientX;lastY=e.clientY;lastPinch=0;}
+      else if(pointers.size===2){lastPinch=pinchDist();}
     });
     canvas.addEventListener('pointermove',e=>{
-      if(!s.dragging)return;
-      s.yaw-=(e.clientX-lastX)*.007;
-      s.pitch=VH.Math.clamp(s.pitch+(e.clientY-lastY)*.005,.025,1.25);
-      lastX=e.clientX;lastY=e.clientY;
+      if(!pointers.has(e.pointerId))return;
+      pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(pointers.size===1) {
+        s.yaw-=(e.clientX-lastX)*.007;
+        s.pitch=VH.Math.clamp(s.pitch+(e.clientY-lastY)*.005,-.02,1.30);
+        lastX=e.clientX;lastY=e.clientY;
+      } else if(pointers.size>=2) {
+        const d=pinchDist();
+        if(lastPinch>8&&d>8) {
+          s.distance=VH.Math.clamp(s.distance*(lastPinch/d),VH.CONFIG.carGfx.cameraMin,VH.CONFIG.carGfx.cameraMax);
+        }
+        lastPinch=d;
+      }
     });
-    const release=()=>{s.dragging=false;};
-    canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);
+    const release=e=>{
+      if(e&&e.pointerId!==undefined)pointers.delete(e.pointerId);
+      if(pointers.size===1){const [rem]=[...pointers.values()];lastX=rem.x;lastY=rem.y;lastPinch=0;}
+      else if(pointers.size===0){s.dragging=false;lastPinch=0;}
+    };
+    canvas.addEventListener('pointerup',release);
+    canvas.addEventListener('pointercancel',release);
+    canvas.addEventListener('lostpointercapture',release);
+    let touchPinch=0;
+    canvas.addEventListener('touchstart',e=>{
+      if(e.touches.length===2&&pointers.size<2) {
+        e.preventDefault();s.dragging=true;
+        touchPinch=Math.hypot(e.touches[1].clientX-e.touches[0].clientX,e.touches[1].clientY-e.touches[0].clientY);
+      }
+    },{passive:false});
+    canvas.addEventListener('touchmove',e=>{
+      if(e.touches.length===2&&pointers.size<2) {
+        e.preventDefault();
+        const d=Math.hypot(e.touches[1].clientX-e.touches[0].clientX,e.touches[1].clientY-e.touches[0].clientY);
+        if(touchPinch>8&&d>8)s.distance=VH.Math.clamp(s.distance*(touchPinch/d),VH.CONFIG.carGfx.cameraMin,VH.CONFIG.carGfx.cameraMax);
+        touchPinch=d;
+      }
+    },{passive:false});
+    canvas.addEventListener('touchend',e=>{
+      if(e.touches.length<2)touchPinch=0;
+      if(e.touches.length===0&&pointers.size===0)s.dragging=false;
+    });
     canvas.addEventListener('wheel',e=>{
       e.preventDefault();s.distance=VH.Math.clamp(s.distance*Math.exp(e.deltaY*.001),VH.CONFIG.carGfx.cameraMin,VH.CONFIG.carGfx.cameraMax);
     },{passive:false});
     canvas.addEventListener('dblclick',()=>{s.yaw=-.75;s.pitch=.24;s.distance=8.8;});
+    // Prevent UI touch drags/scrolls from leaking into 3D orbit controls
+    $('ui-root').addEventListener('pointerdown',e=>e.stopPropagation());
+    $('ui-root').addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
   }
   function bindKeys() {
     addEventListener('keydown',e=>{
@@ -6102,6 +6532,13 @@ VH.UI=(()=>{
     });
     VH.WheelNames.forEach((name,i)=>{
       const option=document.createElement('option');option.value=i;option.textContent=name;$('wheelDesign').appendChild(option);
+    });
+    VH.WheelColors.forEach(([,label],i)=>{
+      for(const id of ['wheelColor','wheelColorModal']) {
+        const el=$(id);if(!el)continue;
+        const opt=document.createElement('option');opt.value=i;opt.textContent=id==='wheelColor'?'ホイール：'+label:label;
+        el.appendChild(opt);
+      }
     });
     $('lod').value=s.lod;$('finish').value=s.finish;$('quality').value=VH.CONFIG.carGfx.pixelRatio;
     $('lights').classList.toggle('on',s.lights);
@@ -6161,6 +6598,6 @@ VH.Game=(()=>{
 })();
 VH.Game.start();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63a97194c208724',t:'MTc5NjIxNzIyMA=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63a97194c208724',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
