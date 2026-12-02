@@ -4774,20 +4774,20 @@ VH.State = {
 VH.CarNames = {};
 VH.Cars = [];
 VH.CarShapes = {
-  coupe: [[0,.92,.57],[.08,.99,.68],[.29,1,.81],[.38,1,1.02],[.47,.98,1.30],[.64,.97,1.32],[.76,.99,1.08],[.88,.99,.86],[1,.90,.78]],
-  retro: [[0,.92,.54],[.09,.99,.63],[.30,1,.76],[.43,.98,1.17],[.62,.97,1.23],[.76,.98,1.08],[.9,.96,.79],[1,.89,.73]],
+  coupe: [[0,.92,.57],[.08,.99,.69],[.18,1,.786],[.29,1,.81],[.38,1,1.02],[.47,.98,1.30],[.64,.97,1.32],[.76,.99,1.08],[.88,.99,.86],[1,.90,.78]],
+  retro: [[0,.92,.54],[.09,.99,.65],[.19,1,.73],[.30,1,.76],[.43,.98,1.17],[.62,.97,1.23],[.76,.98,1.08],[.9,.96,.79],[1,.89,.73]],
   sedan: [[0,.91,.65],[.08,.99,.76],[.26,1,.89],[.38,.99,1.35],[.59,.99,1.48],[.7,.99,1.37],[.81,1,.95],[.94,.96,.89],[1,.89,.8]],
   hatch: [[0,.91,.63],[.08,.99,.75],[.25,1,.89],[.38,.98,1.35],[.57,.98,1.53],[.79,.99,1.55],[.93,.96,1.38],[1,.88,.88]],
   kei: [[0,.92,.70],[.08,1,.81],[.24,1,.91],[.35,.99,1.52],[.62,.99,1.65],[.89,.98,1.63],[1,.90,1.37]],
   keiTruck: [[0,.92,.72],[.07,.99,1.02],[.20,.99,1.65],[.37,.99,1.68],[.43,1,1.5],[.45,1,.65],[.92,.99,.65],[1,.94,.64]],
-  super: [[0,.91,.46],[.10,.99,.58],[.26,1,.68],[.39,.98,1.08],[.55,.98,1.13],[.68,1,.82],[.85,1,.77],[1,.89,.68]],
-  hyper: [[0,.91,.45],[.09,.99,.57],[.24,1,.66],[.38,.98,1.02],[.53,.97,1.09],[.66,.99,.79],[.83,1,.80],[1,.89,.72]],
+  super: [[0,.91,.52],[.09,.99,.64],[.18,1,.725],[.26,1,.735],[.39,.98,1.08],[.55,.98,1.13],[.68,1,.82],[.85,1,.77],[1,.89,.68]],
+  hyper: [[0,.91,.52],[.09,.99,.65],[.17,1,.755],[.24,1,.765],[.38,.98,1.02],[.53,.97,1.09],[.66,.99,.79],[.83,1,.80],[1,.89,.72]],
   suv: [[0,.91,.91],[.08,.99,1.06],[.28,1,1.13],[.4,.99,1.77],[.7,.99,1.87],[.92,.99,1.86],[1,.93,1.57]],
   pickup: [[0,.92,.94],[.1,1,1.12],[.26,1,1.2],[.34,.99,1.81],[.5,.99,1.87],[.57,1,1.74],[.6,1,.9],[.94,1,.9],[1,.93,.84]],
   van: [[0,.90,.92],[.1,.98,1.57],[.21,.98,1.97],[.68,1,2.02],[.94,1,1.99],[1,.93,1.72]],
   buggy: [[0,.74,.48],[.15,.88,.58],[.3,1,.65],[.43,.88,1.03],[.63,.88,1.1],[.8,1,.74],[1,.74,.66]],
-  roadster: [[0,.90,.53],[.1,.99,.66],[.32,1,.74],[.44,.98,1.14],[.48,.98,1.15],[.5,.99,.78],[.7,1,.79],[.85,.98,.83],[1,.88,.69]],
-  proto: [[0,.91,.45],[.10,.99,.55],[.29,1,.62],[.41,.97,.95],[.61,.97,1.03],[.71,1,.68],[.91,1,.65],[1,.88,.64]]
+  roadster: [[0,.90,.53],[.10,.99,.66],[.20,1,.715],[.32,1,.74],[.44,.98,1.14],[.48,.98,1.15],[.5,.99,.78],[.7,1,.79],[.85,.98,.83],[1,.88,.69]],
+  proto: [[0,.91,.52],[.09,.99,.63],[.18,1,.715],[.29,1,.725],[.41,.97,.95],[.61,.97,1.03],[.71,1,.68],[.91,1,.65],[1,.88,.64]]
 };
 (() => {
   const rows = [
@@ -4871,19 +4871,19 @@ VH.Cabins = (() => {
     hayate: [.255,.385,.685,.815,.88,1.46],
     sora: [.265,.395,.675,.815,.86,1.43],
     neko: [.305,.435,.665,.825,.75,1.25],
-    oni: [.235,.385,.585,.755,.65,1.15],
+    oni: [.235,.385,.585,.755,.71,1.15],
     raijin: [.305,.435,.655,.805,.83,1.38],
-    kabuto: [.235,.385,.555,.745,.62,1.06],
+    kabuto: [.235,.385,.555,.745,.75,1.06],
     yama: [.275,.405,.865,.965,1.13,1.89],
     gorilla: [.265,.355,.535,.595,1.13,1.91],
     dune: [.305,.425,.655,.775,.66,1.29,'cage'],
     rally: [.245,.375,.775,.925,.88,1.49],
-    drift: [.305,.435,.655,.815,.71,1.18],
+    drift: [.305,.435,.655,.815,.72,1.18],
     shuto: [.305,.435,.635,.825,.74,1.24],
     van: [.065,.195,.895,.975,1.12,2.02],
     monster: [.255,.355,.535,.595,1.62,2.70],
-    proto: [.285,.425,.605,.755,.58,1.02],
-    neon: [.245,.385,.605,.775,.75,1.26],
+    proto: [.285,.425,.605,.755,.70,1.02],
+    neon: [.245,.385,.605,.775,.77,1.26],
     cecil: [.285,.425,.655,.825,.79,1.32]
   };
   function get(car) {
@@ -4891,12 +4891,15 @@ VH.Cabins = (() => {
     const lift=car.id==='monster'?.73:car.raised?.17:0;
     const roofWidth={super:.365,hyper:.355,proto:.35,van:.435,kei:.42,keiTruck:.414,suv:.42,pickup:.41}[car.type]||.391;
     const pillar=THREE.MathUtils.clamp(car.width*.038,.055,.083);
-    return {front,frontTop,rearTop,rear,belt,roof,kind,lift,roofWidth,pillar,
+    const fourDoor=['sedan','van','suv','kei','hatch'].includes(car.type);
+    const bT=Math.min(frontTop+.225,rearTop-.08);
+    const doorRear=fourDoor?bT-pillar*.42/car.length:Math.min(rearTop+.025,frontTop+.255);
+    return {front,frontTop,rearTop,rear,belt,roof,kind,lift,roofWidth,pillar,fourDoor,
       rail:THREE.MathUtils.clamp((roof-belt)*.13,.055,.082),
       sill:THREE.MathUtils.clamp((roof-belt)*.105,.045,.075),
-      floor:Math.max(.24+lift,belt-.37),
+      floor:Math.max(.24+lift,belt-.42),
       doorFront:front+.037,
-      doorRear:Math.min(rearTop+.025,frontTop+.255),
+      doorRear,
       seatBack:Math.min(rearTop-.035,frontTop+.17),
       bedStart:car.type==='keiTruck'?.45:car.type==='pickup'?.61:null};
   }
@@ -4938,104 +4941,160 @@ VH.VehicleGeometry=(()=>{
   const cache=new Map();
   const clamp=THREE.MathUtils.clamp,lerp=THREE.MathUtils.lerp;
   const smoother=u=>{u=clamp(u,0,1);return u*u*u*(u*(u*6-15)+10);};
+  const flatTypes=new Set(['keiTruck','kei','van','pickup','suv','buggy']);
   function spec(car) {
     if(cache.has(car.id))return cache.get(car.id);
     const tireWidth=car.radius>.4?.38:.24;
     const exposed=car.type==='buggy';
     const sporty=['super','hyper','proto'].includes(car.type);
     const track=car.width-tireWidth-.055;
-    const clearance=car.radius>.5?.045:.024;
-    const archRadius=car.radius+clearance+.026;
+    const clearance=car.radius>.5?.034:.010;
+    const archRadius=car.radius+clearance+.020;
     const shell=.032;
-    const crest=car.radius*2+clearance+.086;
-    const archInnerX=Math.max(car.width*.25,track/2-tireWidth*.5-car.radius*.31);
-    const blendStart=car.width*(sporty?.115:.195);
-    const blendEnd=Math.max(blendStart+.14,archInnerX);
-    const value={tireWidth,track,clearance,archRadius,shell,crest,sporty,archInnerX,
+    const cutApex=car.radius*2+clearance+.029;
+    const minShell=(Math.floor((cutApex-.025)/.05)+1.5)*.05+.006;
+    const crest=minShell;
+    const archInnerX=track/2-tireWidth*.5-.036;
+    const blendStart=car.width*(sporty?.14:.16);
+    const blendEnd=Math.max(blendStart+.16,archInnerX);
+    const crown=exposed||sporty||flatTypes.has(car.type)?0:.007;
+    const value={tireWidth,track,clearance,archRadius,shell,crest,minShell,sporty,crown,archInnerX,
       wheelZ:[-car.length*.32,car.length*.30],
       blendStart,blendEnd,
-      frontLead:car.radius*1.45+.18,
-      rearSpan:car.radius*1.42+.16,
+      frontLead:car.radius*(sporty?.94:.84)+.05,
+      rearSpan:car.radius*1.12+.08,
       exposed,maxSteer:.6};
     cache.set(car.id,value);return value;
+  }
+  function steeredPeak(car,g,dz,secW,baseRaw) {
+    const tireR=car.radius+g.clearance;
+    if(Math.abs(dz)>tireR+g.tireWidth*.5+.05)return baseRaw;
+    const xMin=Math.max(0,g.track/2-g.tireWidth*.7),xMax=secW*.96;
+    let pk=baseRaw;
+    for(let k=0;k<=14;k++) {
+      const ax=xMin+(xMax-xMin)*(k/14);
+      pk=Math.max(pk,archCover(car,g,ax,dz,true,baseRaw));
+    }
+    return pk;
   }
   function baseHeight(car,z) {
     const c=VH.Cabins.get(car),g=spec(car);
     const t=clamp(z/car.length+.5,0,1);
-    const raw=Math.min(VH.CarModels.sectionAt(car,t).h,c.belt);
+    const sec=VH.CarModels.sectionAt(car,t);
+    let raw=Math.min(sec.h,c.belt);
     if(g.exposed||c.front<=.12||t>c.front)return raw;
+    const zCowl=VH.Cabins.zAt(car,c.front);
+    const aftSpan=Math.max(.22,zCowl-g.wheelZ[0]+.12);
+    const targetFloor=g.crest-.001;
+    if(raw<targetFloor) {
+      const axleLift=(targetFloor-raw)*archBell(z-g.wheelZ[0],g.frontLead*1.15,aftSpan)*smoother((t-.035)/.055);
+      raw=Math.min(Math.max(c.belt,targetFloor),raw+axleLift);
+    }
+    const pk=steeredPeak(car,g,z-g.wheelZ[0],sec.w,raw)-.0005;
+    if(pk>raw)raw=lerp(raw,pk,smoother((t-.035)/.045));
     const rawCowl=Math.min(VH.CarModels.sectionAt(car,c.front).h,c.belt);
     const start=Math.max(.05,c.front-.17);
     if(t<=start||rawCowl>=c.belt)return raw;
-    return Math.min(c.belt,raw+(c.belt-rawCowl)*smoother((t-start)/(c.front-start)));
+    return Math.min(Math.max(c.belt,raw),Math.max(raw,raw+(c.belt-rawCowl)*smoother((t-start)/(c.front-start))));
+  }
+  function archBell(dz,fwdSpan,aftSpan) {
+    const u=Math.abs(dz)/(dz<0?fwdSpan:aftSpan);
+    if(u>=1)return 0;
+    const q=1-u*u;
+    return q*q;
+  }
+  function archCover(car,g,ax,dz,steered,baseVal) {
+    const tireR=car.radius+g.clearance;
+    if(Math.abs(dz)>tireR+g.tireWidth*.5+.05)return baseVal;
+    const dx=ax-g.track/2;
+    const angles=steered?[-.6,-.45,-.3,-.15,0,.15,.3,.45,.6]:[0];
+    const camberPad=car.id==='drift'?.024:0;
+    const halfW=g.tireWidth*.5+.046+camberPad;
+    let out=baseVal;
+    for(const a of angles) {
+      const cs=Math.cos(a),sn=Math.sin(a);
+      const localX=cs*dx-sn*dz,localZ=sn*dx+cs*dz;
+      const wIn=smoother((localX+halfW+.044)/.044);
+      const wOut=1-smoother((localX-(halfW+.028))/.044);
+      const wX=wIn*(a===0&&dx>0?1:wOut);
+      if(wX<=0)continue;
+      const qz=Math.max(0,Math.abs(localZ)-.026);
+      const rEnv=tireR+(a===0?.004:.001);
+      if(qz>=rEnv)continue;
+      const cutY=car.radius+.026+Math.sqrt(rEnv*rEnv-qz*qz);
+      const target=Math.min(cutY+.051,Math.max(g.crest,baseVal));
+      if(target>baseVal)out=Math.max(out,lerp(baseVal,target,wX));
+    }
+    return out;
   }
   function height(car,x,z) {
     const g=spec(car),base=baseHeight(car,z);
     if(g.exposed)return base;
-    const ax=Math.abs(x);
+    const ax=Math.abs(x),t=clamp(z/car.length+.5,0,1);
     const c=VH.Cabins.get(car),zCowl=VH.Cabins.zAt(car,c.front);
     const w0=g.wheelZ[0],w1=g.wheelZ[1];
-    // Subtle aero hood channel on super/hyper/proto leaves the x=0 power spine intact.
-    let aeroScoop=0;
-    if(g.sporty&&z<zCowl&&ax>0&&ax<car.width*.26) {
-      const s=Math.sin(Math.PI*ax/(car.width*.26));
-      const zFade=smoother((z+car.length*.45)/.45)*(1-smoother((z-(zCowl-.22))/.22));
-      aeroScoop=.026*s*s*zFade;
+    let hoodSurface=base;
+    if(g.crown>0&&z<zCowl&&ax>0) {
+      const zCrown=smoother((t-.01)/.05)*(1-smoother((z-(zCowl-.16))/.16));
+      hoodSurface=base-g.crown*smoother(ax/(car.width*.42))*zCrown;
     }
-    const hoodBase=base-aeroScoop;
-    if(ax<=g.blendStart)return hoodBase;
+    if(ax<=g.blendStart)return hoodSurface;
     const u=clamp((ax-g.blendStart)/(g.blendEnd-g.blendStart),0,1);
     let transverse=smoother(u);
-    if(g.sporty&&ax>g.track/2+g.tireWidth*.28) {
-      const lipStart=g.track/2+g.tireWidth*.28;
+    if(g.sporty&&ax>g.track/2+g.tireWidth*.30) {
+      const lipStart=g.track/2+g.tireWidth*.30;
       const lip=smoother((ax-lipStart)/Math.max(.05,car.width*.5-lipStart));
-      transverse*=1-.035*lip;
+      transverse*=1-.022*lip;
     }
-    let outer=hoodBase;
-    if(z<=zCowl+.65) {
-      if(g.crest<=c.belt+.012) {
-        if(z<=w0) {
-          const fwd=smoother(1-Math.abs(z-w0)/Math.max(.22,w0+car.length*.49));
-          outer=Math.max(hoodBase,lerp(hoodBase,Math.max(hoodBase,g.crest),fwd));
-        } else if(z<=zCowl) {
-          const aft=smoother((z-w0)/Math.max(.14,zCowl-w0));
-          outer=Math.max(hoodBase,lerp(Math.max(hoodBase,g.crest),c.belt,aft));
-        }
-      } else {
-        const span=z<w0?g.frontLead:g.frontLead*1.32;
-        const bell=Math.exp(-Math.pow((z-w0)/span,2));
-        let rise=Math.max(0,g.crest-hoodBase)*bell;
-        const glassFadeZ=smoother((z-zCowl)/.28);
+    let outer=hoodSurface;
+    if(z<=zCowl+.50) {
+      const dz0=z-w0;
+      const zCrest=dz0<0?Math.min(g.crest,steeredPeak(car,g,dz0,VH.CarModels.sectionAt(car,t).w,hoodSurface)):g.crest;
+      const bell=archBell(dz0,g.frontLead,g.frontLead*1.10)*smoother((t-.035)/.055);
+      let rise=Math.max(0,zCrest-hoodSurface)*bell;
+      if(z>zCowl) {
+        const glassFadeZ=smoother((z-zCowl)/.24);
         const glassEdge=VH.Cabins.halfWidth(car,c,c.belt)-c.pillar*.65;
         const flank=smoother((ax-(glassEdge-.06))/.08);
         rise*=lerp(1,flank,glassFadeZ);
-        outer=hoodBase+rise;
       }
+      outer=hoodSurface+rise;
     }
-    const rearBell=Math.exp(-Math.pow((z-w1)/g.rearSpan,2));
-    const rearRise=Math.max(0,g.crest-hoodBase)*rearBell;
+    const rearBell=archBell(z-w1,g.rearSpan,g.rearSpan);
+    const rearRise=Math.max(0,g.crest-hoodSurface)*rearBell;
     if(z>zCowl) {
       const cabOuter=VH.Cabins.halfWidth(car,c,c.belt)-.015;
-      const t=z/car.length+.5;
       const inCab=t<c.rearTop?smoother((ax-(cabOuter-.08))/.09):1;
-      outer=Math.max(outer,hoodBase+rearRise*inCab);
-    } else outer=Math.max(outer,hoodBase+rearRise);
-    return hoodBase+Math.max(0,outer-hoodBase)*transverse;
+      outer=Math.max(outer,hoodSurface+rearRise*inCab);
+    } else outer=Math.max(outer,hoodSurface+rearRise);
+    let res=hoodSurface+Math.max(0,outer-hoodSurface)*transverse;
+    if(z<=zCowl+.35)res=archCover(car,g,ax,z-w0,true,res);
+    if(z>zCowl)res=archCover(car,g,ax,z-w1,false,res);
+    return res;
   }
   function inArch(car,x,y,z,voxel=0) {
-    const g=spec(car),ax=Math.abs(x),half=voxel*.54;
+    const g=spec(car),ax=Math.abs(x),half=voxel*.51;
     const tireR=car.radius+g.clearance;
+    const camberPad=car.id==='drift'?.024:0;
     for(let axle=0;axle<2;axle++) {
       const dz=z-g.wheelZ[axle];
-      if(Math.abs(dz)>tireR+g.tireWidth*.5+half+.02)continue;
+      if(Math.abs(dz)>tireR+g.tireWidth*.5+voxel*.72+.03)continue;
       const dx=ax-g.track/2;
+      if(dx>-g.tireWidth*.45) {
+        const effY=y<car.radius?lerp(car.radius,y,.82):y;
+        const qz0=Math.max(0,Math.abs(dz)-half);
+        const qy0=Math.max(0,Math.abs(effY-car.radius)-half);
+        if(Math.hypot(qz0,qy0)<tireR+.003)return true;
+      }
       const angles=axle===0?[-.6,-.4,-.2,0,.2,.4,.6]:[0];
       for(const angle of angles) {
         const cs=Math.cos(angle),sn=Math.sin(angle);
+        const rotHalf=voxel>.06?(Math.abs(cs)+Math.abs(sn))*voxel*.51:half;
+        const halfW=g.tireWidth*.5+.020+camberPad+rotHalf;
         const localX=cs*dx-sn*dz,localZ=sn*dx+cs*dz;
-        if(localX<=-(g.tireWidth*.5+.032+half))continue;
-        const qz=Math.max(0,Math.abs(localZ)-half);
-        const qy=Math.max(0,Math.abs(y-car.radius)-half);
+        if(localX<=-halfW||localX>=halfW)continue;
+        const qz=Math.max(0,Math.abs(localZ)-rotHalf);
+        const qy=Math.max(0,Math.abs(y-car.radius)-half-(voxel>.06?camberPad*.5:0));
         if(Math.hypot(qz,qy)<tireR)return true;
       }
     }
@@ -5231,8 +5290,13 @@ VH.CarModels = (() => {
           }
           if(wy<bottom+.07)mat=3;
           if(car.id==='hachi'&&wy<Math.min(.51,baseTop-size*1.15))mat=3;
-          const sideSkin=ax>(wy>c.belt?cabW-shell*1.6:lowerWidth-shell);
-          const isDoor=t>c.doorFront&&t<c.doorRear&&sideSkin&&wy>bottom+.13&&wy<roof-.09;
+          const uCab=clamp((wy-c.belt)/Math.max(.1,c.roof-c.belt),0,1);
+          const doorFrontT=wy<=c.belt?c.doorFront:Math.max(c.doorFront,THREE.MathUtils.lerp(c.front,c.frontTop,uCab)+.032);
+          const doorBottom=Math.max(bottom+.12,c.floor+.035);
+          const doorTop=c.kind==='closed'?roof-.085:c.belt+.015;
+          const doorPanel=!archLiner?ax>=maxHollowX:ax>lowerWidth-shell;
+          const isDoor=t>doorFrontT&&t<c.doorRear&&doorPanel&&wy>doorBottom&&wy<doorTop;
+          if(isDoor&&wy<c.belt-.025&&ax<lowerWidth-size*1.05)mat=3;
           grid[x+nx*(y+ny*z)]=mat+(isDoor&&x!==mx?2:0)*8;
           if(mx!==x)grid[mx+nx*(y+ny*z)]=mat+(isDoor?1:0)*8;
         }
@@ -5247,8 +5311,10 @@ VH.CarModels = (() => {
     };
     const chunks=gridMesh(grid,[nx,ny,nz],size,[ox,0,oz],colors);
     const root=new THREE.Group(), doors=[new THREE.Group(),new THREE.Group()];
-    doors[0].position.set(car.width*.43,0,VH.Cabins.zAt(car,c.doorFront));
-    doors[1].position.set(-car.width*.43,0,VH.Cabins.zAt(car,c.doorFront));
+    doors[0].name='right door';doors[1].name='left door';
+    const hingeX=Math.min(car.width*.47,sectionAt(car,c.doorFront).w-size*.55);
+    doors[0].position.set(hingeX,0,VH.Cabins.zAt(car,c.doorFront));
+    doors[1].position.set(-hingeX,0,VH.Cabins.zAt(car,c.doorFront));
     root.add(...doors);
     for(const [key,data] of chunks) {
       const group=Math.floor(key/8), mat=key%8;
@@ -5487,11 +5553,25 @@ VH.CarParts = (()=>{
       const skirtRear=axles.wheelZ[1]-axles.archRadius-.04;
       box(g,mats.carbon,[side*w*.48,.24+lift,(skirtFront+skirtRear)/2],
         [.07,.10,Math.max(.15,skirtRear-skirtFront)],'side skirt');
-      const mirrorZ=VH.Cabins.zAt(car,c.frontTop-.025),mirrorY=c.belt+.08;
-      box(g,mats.dark,[side*w*.51,mirrorY-.02,mirrorZ],[.15,.035,.08],'mirror stalk');
-      box(g,mats[1],[side*w*.58,mirrorY,mirrorZ],[.17,.105,.17],'mirror housing');
-      box(g,mats.silver,[side*w*.58,mirrorY,mirrorZ+.088],[.125,.065,.008],'mirror glass');
       const door=model.doors[side>0?0:1];
+      const bodyMirror=car.type==='buggy';
+      const mirrorT=bodyMirror?c.front+.022:Math.max(c.doorFront+.038,Math.min(c.frontTop-.015,c.doorRear-.055));
+      const mirrorZ=VH.Cabins.zAt(car,mirrorT);
+      const mirrorY=c.kind==='open'?c.belt-.018:c.belt+.055;
+      const surfX=mirrorY>c.belt?VH.Cabins.halfWidth(car,c,mirrorY):VH.CarModels.sectionAt(car,mirrorT).w;
+      const mirrorGroup=new THREE.Group();
+      mirrorGroup.name=side>0?'right mirror':'left mirror';
+      mirrorGroup.userData.doorMounted=!bodyMirror;
+      if(bodyMirror) {
+        mirrorGroup.position.set(side*surfX,mirrorY,mirrorZ);
+        g.add(mirrorGroup);
+      } else {
+        mirrorGroup.position.set(side*surfX-door.position.x,mirrorY-door.position.y,mirrorZ-door.position.z);
+        door.add(mirrorGroup);
+      }
+      box(mirrorGroup,mats.dark,[side*.042,-.012,0],[.095,.028,.052],'mirror stalk',[0,0,side*.14]);
+      box(mirrorGroup,mats[1],[side*.115,.006,.006],[.135,.088,.105],'mirror housing');
+      box(mirrorGroup,mats.silver,[side*.115,.006,.060],[.108,.064,.008],'mirror glass');
       const handle=new THREE.Vector3(side*(VH.CarModels.sectionAt(car,c.doorRear-.035).w+.014),c.belt-.08,VH.Cabins.zAt(car,c.doorRear-.035)).sub(door.position);
       box(door,mats.silver,handle.toArray(),[.025,.035,.13],'door handle');
       if(['coupe','super','hyper','proto'].includes(car.type)) {
@@ -5667,18 +5747,22 @@ VH.Wheels = (()=>{
   function buildWheel(car,mats,design) {
     const root=new THREE.Group(),spin=new THREE.Group();root.add(spin);
     const r=car.radius,width=VH.VehicleGeometry.spec(car).tireWidth;
-    const step=r>.5?.065:.035;
-    const nx=Math.ceil(width/step),n=Math.ceil(r*2/step)+2;
+    const step=r>.5?.040:.020;
+    const nx=Math.max(6,Math.round(width/(2*step))*2),n=Math.ceil(r/step)*2+2;
     const grid=new Uint8Array(nx*n*n);
-    const oy=-n*step/2;
-    for(let z=0;z<n;z++)for(let y=0;y<n;y++)for(let x=0;x<nx;x++) {
+    const ox=-nx*step/2,oy=-n*step/2;
+    for(let z=0;z<n;z++)for(let y=0;y<n;y++) {
       const yy=oy+(y+.5)*step,zz=oy+(z+.5)*step;
       const radial=Math.hypot(yy,zz);
-      const xx=(x+.5)*step-nx*step/2;
-      const corner=Math.pow(Math.abs(xx)/(width*.55),6)+Math.pow((radial-r*.81)/(r*.19),2);
-      if(radial>r*.58&&radial<r&&corner<1.2)grid[x+nx*(y+n*z)]=1;
+      const outerCorner=Math.hypot(Math.abs(yy)+step*.45,Math.abs(zz)+step*.45);
+      if(radial<=r*.57||outerCorner>r*1.004)continue;
+      for(let x=0;x<nx;x++) {
+        const xx=ox+(x+.5)*step;
+        const corner=Math.pow(Math.abs(xx)/(width*.52),6)+Math.pow((radial-r*.80)/(r*.20),2);
+        if(corner<1.18)grid[x+nx*(y+n*z)]=1;
+      }
     }
-    const meshData=VH.CarModels.gridMesh(grid,[nx,n,n],step,[-nx*step/2,oy,oy],()=>[1,1,1]);
+    const meshData=VH.CarModels.gridMesh(grid,[nx,n,n],step,[ox,oy,oy],()=>[1,1,1]);
     for(const d of meshData.values()) {
       const tire=new THREE.Mesh(VH.CarModels.makeGeometry(d),mats.rubber);
       tire.name='voxel tyre';tire.castShadow=true;spin.add(tire);
@@ -6140,6 +6224,6 @@ VH.Game=(()=>{
 })();
 VH.Game.start();
 </script>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a63d86b9ec3d48c0',t:'MTc5NjI0ODAwNg=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a63d86b9ec3d48c0',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
