@@ -1,0 +1,272 @@
+{
+ "01_driver_door_open": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 395830,
+  "calls": 1080,
+  "cameraDistance": 3.34
+ },
+ "02_passenger_door_open": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 397886,
+  "calls": 1101,
+  "cameraDistance": 3.34
+ },
+ "03_doors_a_closed": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 404140,
+  "calls": 1219,
+  "cameraDistance": 4.75
+ },
+ "03_doors_b_slight": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 404140,
+  "calls": 1219,
+  "cameraDistance": 4.75
+ },
+ "03_doors_c_half": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 404140,
+  "calls": 1219,
+  "cameraDistance": 4.75
+ },
+ "03_doors_d_full": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 404140,
+  "calls": 1219,
+  "cameraDistance": 4.75
+ },
+ "03_doors_e_reclosed": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 404140,
+  "calls": 1219,
+  "cameraDistance": 4.75
+ },
+ "03_doors_f_independent": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 404140,
+  "calls": 1219,
+  "cameraDistance": 4.75
+ },
+ "04_dashboard": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 307740,
+  "calls": 831,
+  "cameraDistance": 0.76
+ },
+ "05_meter_closeup": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 267678,
+  "calls": 705,
+  "cameraDistance": 0.52
+ },
+ "06_steering_closeup": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 263696,
+  "calls": 627,
+  "cameraDistance": 0.43
+ },
+ "07_recaro_front": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 314420,
+  "calls": 719,
+  "cameraDistance": 0.51
+ },
+ "08_seat_side": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 336240,
+  "calls": 759,
+  "cameraDistance": 1.81
+ },
+ "09_seat_back": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 330984,
+  "calls": 883,
+  "cameraDistance": 1.31
+ },
+ "10_center_console": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 330278,
+  "calls": 823,
+  "cameraDistance": 0.53
+ },
+ "11_shifter_handbrake": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 294182,
+  "calls": 651,
+  "cameraDistance": 0.36
+ },
+ "12_pedals_footwell": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 331440,
+  "calls": 746,
+  "cameraDistance": 1.07
+ },
+ "13_door_card_driver": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 265800,
+  "calls": 645,
+  "cameraDistance": 1.4
+ },
+ "13_door_card_passenger": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 262560,
+  "calls": 628,
+  "cameraDistance": 1.4
+ },
+ "14_headliner_mirror": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 264970,
+  "calls": 520,
+  "cameraDistance": 0.54
+ },
+ "15_rear_storage": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 293902,
+  "calls": 752,
+  "cameraDistance": 0.64
+ },
+ "16_driver_view": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 288054,
+  "calls": 722,
+  "cameraDistance": 0.64
+ },
+ "17_through_window_driver": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 407680,
+  "calls": 1239,
+  "cameraDistance": 5.31
+ },
+ "17_through_windscreen": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 406060,
+  "calls": 1233,
+  "cameraDistance": 5.61
+ },
+ "17_through_rear_glass": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 406190,
+  "calls": 1205,
+  "cameraDistance": 5.61
+ },
+ "18_lod_a_near": {
+  "tier": "NEAR",
+  "interiorTier": "INT_NEAR",
+  "interiorMeshes": 101,
+  "interiorTriangles": 63084,
+  "triangles": 408138,
+  "calls": 1261,
+  "cameraDistance": 6.01
+ },
+ "18_lod_b_mid": {
+  "tier": "MID",
+  "interiorTier": "INT_MID",
+  "interiorMeshes": 70,
+  "interiorTriangles": 60408,
+  "triangles": 301050,
+  "calls": 788,
+  "cameraDistance": 11.51
+ },
+ "18_lod_c_far": {
+  "tier": "MID",
+  "interiorTier": "INT_FAR",
+  "interiorMeshes": 26,
+  "interiorTriangles": 53448,
+  "triangles": 287130,
+  "calls": 700,
+  "cameraDistance": 16.01
+ },
+ "18_lod_d_hidden": {
+  "tier": "FAR",
+  "interiorTier": "INT_HIDDEN",
+  "interiorMeshes": 0,
+  "interiorTriangles": 0,
+  "triangles": 175074,
+  "calls": 386,
+  "cameraDistance": 22.01
+ },
+ "19_interior_disabled": {
+  "tier": "NEAR",
+  "interiorTier": "DISABLED",
+  "interiorMeshes": 0,
+  "interiorTriangles": 0,
+  "triangles": 222090,
+  "calls": 1009,
+  "cameraDistance": 5.21
+ }
+}

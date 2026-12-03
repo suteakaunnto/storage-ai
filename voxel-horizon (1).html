@@ -237,6 +237,18 @@ body.photo #ui-root * { pointer-events:none; }
   dialog { padding:16px 20px; max-height:90dvh; } dialog h2 { font-size:18px; margin-top:6px; }
   #settings label { padding:8px 0; }
 }
+/* HOMURA RT-A interior controls (shown only while the HOMURA RT-A Type A interior is active) */
+.homura-bar { position:absolute; bottom:306px; left:50%; transform:translateX(-50%); display:flex; align-items:center; padding:5px 10px; background:#1a1112d9; border:1px solid #c0262c40; border-radius:6px; backdrop-filter:blur(12px); gap:6px; }
+.homura-bar[hidden] { display:none; }
+.homura-bar button { white-space:nowrap; min-width:52px; padding:4px 6px; color:#b9a6a4; font-size:15px; }
+.homura-bar button span { display:block; font-size:8px; margin-top:4px; letter-spacing:1px; }
+.homura-bar button.on { color:#ff5a4f; }
+.homura-tag { font-size:10px; letter-spacing:2px; color:#e0463f; padding-right:8px; border-right:1px solid #c0262c40; line-height:1.2; }
+.homura-tag small { display:block; font-size:7px; color:#a68a88; letter-spacing:1.5px; }
+@media (max-height:820px) and (min-height:521px) { .homura-bar { bottom:260px; } }
+@media (max-width:1100px) and (min-width:721px) { .homura-bar { left:auto; right:3.2%; transform:none; bottom:268px; } }
+@media (max-width:720px) and (min-height:521px) { .homura-bar { left:4%; right:4%; transform:none; bottom:206px; justify-content:space-between; } .homura-tag { display:none; } .homura-bar button { flex:1; min-width:0; } }
+@media (max-height:520px) { .homura-bar { left:auto; right:2.5%; transform:none; bottom:156px; padding:3px 6px; } .homura-bar button { min-width:36px; font-size:13px; } .homura-bar button span { font-size:6px; } .homura-tag { display:none; } }
 </style>
 </head>
 <body>
@@ -266,6 +278,7 @@ body.photo #ui-root * { pointer-events:none; }
 <div class="finish-controls"><select id="finish" aria-label="塗装材質"><option value="1">メタリック</option><option value="0">ソリッド</option><option value="2">パール</option><option value="3">マット</option><option value="4">クローム</option></select><label class="custom-paint" title="自由な塗装色"><input type="color" id="customPaint" value="#ca352f">＋</label><button id="resetPaint" title="標準色に戻す">↺</button></div>
 <div class="wheel-controls"><select id="wheelColor" aria-label="ホイールカラー"></select></div>
 </section>
+<div id="homuraBar" class="homura-bar" aria-label="HOMURA RT-A コックピット" hidden><span class="homura-tag">RT-A<small>TYPE A</small></span><button id="cockpit" title="C：運転席視点" aria-pressed="false">◎ <span>運転席視点</span></button><button id="doorDriver" title="D：運転席ドア（右）" aria-pressed="false">◨ <span>運転席ドア</span></button><button id="doorPassenger" title="A：助手席ドア（左）" aria-pressed="false">◧ <span>助手席ドア</span></button><button id="hazard" title="H：ハザード" aria-pressed="false">△ <span>ハザード</span></button></div>
 <div class="view-tools" aria-label="表示設定">
 <button id="lights" class="on" title="L：ライト">◉ <span>ライト</span></button><button id="doors" title="O：ドア開閉">◫ <span>ドア</span></button><button id="rotate" class="on" title="自動回転">↻ <span>回転</span></button><button id="studio" title="スタジオを切替">◐ <span>照明</span></button><button id="photo" title="P：UI表示切替">▣ <span>フォト</span></button><button id="settingsButton" title="詳細表示設定">☷ <span>詳細</span></button>
 </div>
@@ -5568,6 +5581,12 @@ VH.CarModels = (() => {
 // ==== Cabin-relative interior builder and geometric audit / VH.Cabins, Three.js / VH.Interiors ====
 VH.Interiors=(()=>{
   function build(car,mats,model,parts) {
+    // HOMURA RT-A only: dedicated high-density Type A interior (VH.HomuraInterior, ENABLE_HOMURA_INTERIOR switch).
+    if(VH.HomuraInterior&&VH.HomuraInterior.handles(car,model)) {
+      VH.HomuraInterior.build(car,mats,model,parts);
+      wipers(car,mats,model,parts);
+      return audit(car,model);
+    }
     const c=model.cabin,w=car.width,l=car.length;
     const root=new THREE.Group();root.name='passenger cell';
     model.root.add(root);model.interior=root;
@@ -5604,13 +5623,17 @@ VH.Interiors=(()=>{
     parts.cylinder(root,mats.silver,[0,c.belt-.095,consoleZ],.018,.11,'gear lever',1);
     if(c.kind==='closed')parts.box(root,mats.dark,[0,c.roof-.12,VH.Cabins.zAt(car,c.frontTop+.025)],
       [Math.min(.23,w*.15),.04,.045],'rearview mirror');
+    wipers(car,mats,model,parts);
+    return audit(car,model);
+  }
+  function wipers(car,mats,model,parts) {
+    const c=model.cabin,w=car.width,root=model.interior;
     // Wipers follow the bottom of each vehicle's own windscreen, including cab-over trucks.
     const wipeT=c.front+.033;
     const wipeZ=VH.Cabins.zAt(car,wipeT);
     const wipeY=VH.Cabins.roofAt(c,wipeT)+.025;
     parts.tube(model.details||root,mats.dark,[-w*.30,wipeY,wipeZ],[w*.02,wipeY,wipeZ+.025],.007,'wiper');
     parts.tube(model.details||root,mats.dark,[w*.08,wipeY,wipeZ],[w*.32,wipeY,wipeZ+.025],.007,'wiper');
-    return audit(car,model);
   }
   function audit(car,model) {
     const c=model.cabin,failures=[],checked=[];
@@ -5638,6 +5661,1326 @@ VH.Interiors=(()=>{
     return model.interiorAudit;
   }
   return {build,audit};
+})();
+
+/* ==== src/js/116_homura_interior_materials.js ==== */
+// ==== HOMURA RT-A interior: palettes, materials and dense multi-resolution voxel mesher / THREE / VH.HomuraInteriorMaterials, VH.HomuraVoxel ====
+// Only used by the HOMURA RT-A ('homura', rotaryCoupe) cabin. Nothing here touches the 5 cm exterior body grid.
+VH.HomuraInteriorMaterials = (() => {
+  // id -> name, sRGB palette variants (vertex colours), physical properties, optional emissive channel.
+  // Material ids are packed into one byte together with a 3-bit palette variant: value = id * 8 + variant.
+  const DEFS = {
+    1: { name: 'carpet', pal: [0x1b1c1e, 0x232427, 0x141517, 0x2a2b2e], rough: .98, metal: 0 },
+    2: { name: 'trim', pal: [0x1d1f21, 0x26292b, 0x141516, 0x303336], rough: .78, metal: .02 },
+    3: { name: 'soft coat', pal: [0x2b2d30, 0x232528, 0x34373a, 0x1c1e20], rough: .93, metal: .05 }, // Spirit R matte black soft paint
+    4: { name: 'leather', pal: [0x161617, 0x1f1f21, 0x0f0f10, 0x29292b], rough: .6, metal: 0 },
+    5: { name: 'red stitch', pal: [0xc0161f, 0x8f1118], rough: .7, metal: 0 },
+    6: { name: 'recaro fabric', pal: [0xa8151d, 0x861017, 0xbb1d25, 0x690c12, 0x941319], rough: .96, metal: 0 },
+    7: { name: 'carbon kevlar', pal: [0x232528, 0x46442f, 0x1a1b1d, 0x393727], rough: .42, metal: .18 },
+    8: { name: 'brushed alloy', pal: [0xbcc0c3, 0xa1a5a9, 0x80858a, 0xd2d5d7], rough: .34, metal: .88 },
+    9: { name: 'chrome', pal: [0xb4b9bd, 0x92979b], rough: .38, metal: 1, env: .7 },
+    10: { name: 'dial face', pal: [0xe6e8e6, 0xcfd3d1, 0xf2f3f1], rough: .45, metal: .08, emissive: 0xf4f1e2, glow: 'dial' },
+    11: { name: 'dial ink', pal: [0x121315, 0x2b2d30], rough: .6, metal: 0 },
+    12: { name: 'needle', pal: [0xff3a1c, 0xd8261a], rough: .35, metal: 0, emissive: 0xff3a1c, glow: 'needle' },
+    13: { name: 'void', pal: [0x050506, 0x0a0a0b], rough: 1, metal: 0 },
+    14: { name: 'headliner', pal: [0x4c4e51, 0x444649, 0x57595c], rough: 1, metal: 0, env: 1.25, bounce: 0x1e1f21 }, // downward-facing fabric only sees bounce light: constant cabin-bounce term
+    15: { name: 'turn lamp', pal: [0x0e2311], rough: .4, metal: 0, emissive: 0x2dff52, glow: 'turn' },
+    16: { name: 'warning lamp', pal: [0x2a0d0c], rough: .4, metal: 0, emissive: 0xff2a1a, glow: 'warn' },
+    17: { name: 'pilot lamp', pal: [0x0d1a2c], rough: .4, metal: 0, emissive: 0x3d8bff, glow: 'pilot' },
+    18: { name: 'odometer lcd', pal: [0x1d0505, 0x2a0707], rough: .3, metal: 0, emissive: 0xff3a22, glow: 'lcd' },
+    19: { name: 'rubber', pal: [0x0d0d0e, 0x161618], rough: .97, metal: 0 },
+    20: { name: 'speaker mesh', pal: [0x0f1011, 0x1b1c1e, 0x070708], rough: .9, metal: .1 },
+    21: { name: 'dome lens', pal: [0xd8d4c4, 0xbdb9aa], rough: .3, metal: 0, emissive: 0xffe7b8, glow: 'dome' },
+    22: { name: 'mirror glass', pal: [0x8d9ca6], rough: .05, metal: .95 },
+    23: { name: 'red accent', pal: [0xc3141d, 0x9a0f17], rough: .45, metal: 0, emissive: 0xff2020, glow: 'hazard' },
+    24: { name: 'steel', pal: [0x3d4246, 0x2e3235, 0x50555a], rough: .48, metal: .75 }
+  };
+  const ID = {};
+  for (const [id, d] of Object.entries(DEFS)) ID[d.name.replace(/ ([a-z])/g, (_, c) => c.toUpperCase())] = +id;
+  // Linear-space vertex colours for every (id, variant) byte, computed once.
+  const LINEAR = new Float32Array(256 * 3);
+  for (const [id, d] of Object.entries(DEFS)) {
+    for (let v = 0; v < 8; v++) {
+      const c = new THREE.Color().setHex(d.pal[v % d.pal.length]);
+      LINEAR.set([c.r, c.g, c.b], (+id * 8 + v) * 3);
+    }
+  }
+  function create() {
+    const cache = new Map();
+    const glows = {};
+    function get(id) {
+      if (cache.has(id)) return cache.get(id);
+      const d = DEFS[id];
+      const m = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: d.rough, metalness: d.metal,
+        envMapIntensity: d.env !== undefined ? d.env : d.metal > .5 ? 1.15 : .55 });
+      if (d.emissive) {
+        m.emissive.setHex(d.emissive);
+        m.emissiveIntensity = 0;
+        (glows[d.glow] = glows[d.glow] || []).push(m);
+      }
+      if (d.bounce && !d.emissive) { m.emissive.setHex(d.bounce); m.emissiveIntensity = 1; } // static fill, never animated
+      m.name = 'homura interior ' + d.name;
+      m.userData.homuraInterior = true;
+      cache.set(id, m);
+      return m;
+    }
+    function setGlow(key, intensity) {
+      const list = glows[key];
+      if (!list) return;
+      for (const m of list) m.emissiveIntensity = intensity;
+    }
+    return { get, setGlow, cache, glows };
+  }
+  return { DEFS, ID, LINEAR, create, v: (id, variant = 0) => id * 8 + (variant & 7) };
+})();
+
+VH.HomuraVoxel = (() => {
+  const LINEAR = VH.HomuraInteriorMaterials.LINEAR;
+  const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function rotMatrix(rot) {
+    if (!rot) return null;
+    const m = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rot[0] || 0, rot[1] || 0, rot[2] || 0));
+    const e = m.elements; // column-major; inverse rotation = transpose
+    return { fwd: [e[0], e[4], e[8], e[1], e[5], e[9], e[2], e[6], e[10]], inv: [e[0], e[1], e[2], e[4], e[5], e[6], e[8], e[9], e[10]] };
+  }
+  // Local transform of point p around centre c (inverse rotation), written into out.
+  function toLocal(R, c, x, y, z, out) {
+    const dx = x - c[0], dy = y - c[1], dz = z - c[2];
+    if (!R) { out[0] = dx; out[1] = dy; out[2] = dz; return out; }
+    const m = R.inv;
+    out[0] = m[0] * dx + m[1] * dy + m[2] * dz;
+    out[1] = m[3] * dx + m[4] * dy + m[5] * dz;
+    out[2] = m[6] * dx + m[7] * dy + m[8] * dz;
+    return out;
+  }
+  function bboxOf(R, c, half) {
+    if (!R) return [[c[0] - half[0], c[1] - half[1], c[2] - half[2]], [c[0] + half[0], c[1] + half[1], c[2] + half[2]]];
+    const m = R.fwd, ext = [0, 0, 0];
+    for (let i = 0; i < 3; i++) ext[i] = Math.abs(m[i * 3]) * half[0] + Math.abs(m[i * 3 + 1]) * half[1] + Math.abs(m[i * 3 + 2]) * half[2];
+    return [[c[0] - ext[0], c[1] - ext[1], c[2] - ext[2]], [c[0] + ext[0], c[1] + ext[1], c[2] + ext[2]]];
+  }
+  // ---- Signed-distance primitives (frame coordinates, metres) ----
+  const S = {
+    box(c, size, o = {}) {
+      const R = rotMatrix(o.rot), r = o.r || 0, h = size.map(s => s / 2), q = [0, 0, 0], L = [0, 0, 0];
+      return { bbox: bboxOf(R, c, h), sdf(x, y, z) {
+        toLocal(R, c, x, y, z, L);
+        q[0] = Math.abs(L[0]) - h[0] + r; q[1] = Math.abs(L[1]) - h[1] + r; q[2] = Math.abs(L[2]) - h[2] + r;
+        const ox = Math.max(q[0], 0), oy = Math.max(q[1], 0), oz = Math.max(q[2], 0);
+        return Math.hypot(ox, oy, oz) + Math.min(Math.max(q[0], q[1], q[2]), 0) - r;
+      }, local: L };
+    },
+    ell(c, radii, o = {}) {
+      const R = rotMatrix(o.rot), L = [0, 0, 0];
+      return { bbox: bboxOf(R, c, radii), sdf(x, y, z) {
+        toLocal(R, c, x, y, z, L);
+        const k0 = Math.hypot(L[0] / radii[0], L[1] / radii[1], L[2] / radii[2]);
+        const k1 = Math.hypot(L[0] / (radii[0] * radii[0]), L[1] / (radii[1] * radii[1]), L[2] / (radii[2] * radii[2]));
+        return k1 === 0 ? -Math.min(...radii) : k0 * (k0 - 1) / k1;
+      }, local: L };
+    },
+    // Cylinder along a local axis (0 = x, 1 = y, 2 = z); optional inner radius makes a ring.
+    cyl(c, r, len, axis = 1, o = {}) {
+      const R = rotMatrix(o.rot), L = [0, 0, 0], ri = o.inner || 0, round = o.r || 0;
+      const half = [r, r, r]; half[axis] = len / 2;
+      const a1 = (axis + 1) % 3, a2 = (axis + 2) % 3;
+      return { bbox: bboxOf(R, c, half), sdf(x, y, z) {
+        toLocal(R, c, x, y, z, L);
+        const rad = Math.hypot(L[a1], L[a2]);
+        let dr = rad - r + round;
+        if (ri) dr = Math.max(dr, ri - rad);
+        const da = Math.abs(L[axis]) - len / 2 + round;
+        return Math.min(Math.max(dr, da), 0) + Math.hypot(Math.max(dr, 0), Math.max(da, 0)) - round;
+      }, local: L };
+    },
+    torus(c, R0, r, axis = 2, o = {}) {
+      const R = rotMatrix(o.rot), L = [0, 0, 0];
+      const half = [R0 + r, R0 + r, R0 + r]; half[axis] = r;
+      const a1 = (axis + 1) % 3, a2 = (axis + 2) % 3;
+      return { bbox: bboxOf(R, c, half), sdf(x, y, z) {
+        toLocal(R, c, x, y, z, L);
+        return Math.hypot(Math.hypot(L[a1], L[a2]) - R0, L[axis]) - r;
+      }, local: L };
+    },
+    cap(a, b, r) {
+      const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], ll = ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2] || 1;
+      return { bbox: [[Math.min(a[0], b[0]) - r, Math.min(a[1], b[1]) - r, Math.min(a[2], b[2]) - r], [Math.max(a[0], b[0]) + r, Math.max(a[1], b[1]) + r, Math.max(a[2], b[2]) + r]],
+        sdf(x, y, z) {
+          const px = x - a[0], py = y - a[1], pz = z - a[2];
+          const t = Math.max(0, Math.min(1, (px * ab[0] + py * ab[1] + pz * ab[2]) / ll));
+          return Math.hypot(px - ab[0] * t, py - ab[1] * t, pz - ab[2] * t) - r;
+        } };
+    },
+    // Arbitrary field limited to an explicit bounding box.
+    fn(bmin, bmax, f) { return { bbox: [bmin, bmax], sdf: f }; }
+  };
+
+  // ---- Dense voxel grid in its own frame. matrix maps frame -> parent object space. ----
+  class Grid {
+    constructor(o) {
+      this.size = o.size; this.min = o.min.slice();
+      this.nx = Math.max(1, Math.ceil((o.max[0] - o.min[0]) / o.size));
+      this.ny = Math.max(1, Math.ceil((o.max[1] - o.min[1]) / o.size));
+      this.nz = Math.max(1, Math.ceil((o.max[2] - o.min[2]) / o.size));
+      this.data = new Uint8Array(this.nx * this.ny * this.nz);
+      this.matrix = o.matrix || new THREE.Matrix4();
+      this.parent = o.parent || 'root'; this.layer = o.layer ?? 2; this.group = o.group || 'cabin';
+      this.name = o.name || this.group;
+    }
+    // mode: 'add' | 'cut' | 'paint' (recolour solid) | 'under' (only fill empty)
+    op(shape, value, mode = 'add') {
+      const s = this.size, [bmin, bmax] = shape.bbox;
+      const i0 = Math.max(0, Math.floor((bmin[0] - this.min[0]) / s)), i1 = Math.min(this.nx - 1, Math.ceil((bmax[0] - this.min[0]) / s));
+      const j0 = Math.max(0, Math.floor((bmin[1] - this.min[1]) / s)), j1 = Math.min(this.ny - 1, Math.ceil((bmax[1] - this.min[1]) / s));
+      const k0 = Math.max(0, Math.floor((bmin[2] - this.min[2]) / s)), k1 = Math.min(this.nz - 1, Math.ceil((bmax[2] - this.min[2]) / s));
+      const fnVal = typeof value === 'function', nx = this.nx, nxy = this.nx * this.ny, d = this.data;
+      let count = 0;
+      for (let k = k0; k <= k1; k++) {
+        const z = this.min[2] + (k + .5) * s;
+        for (let j = j0; j <= j1; j++) {
+          const y = this.min[1] + (j + .5) * s;
+          for (let i = i0; i <= i1; i++) {
+            const idx = i + nx * j + nxy * k, cur = d[idx];
+            if ((mode === 'paint' || mode === 'cut') && !cur) continue;
+            if (mode === 'under' && cur) continue;
+            const x = this.min[0] + (i + .5) * s;
+            if (shape.sdf(x, y, z) > 0) continue;
+            if (mode === 'cut') { d[idx] = 0; count++; continue; }
+            const v = fnVal ? value(x, y, z, cur, shape.local) : value;
+            if (v) { d[idx] = v; count++; }
+          }
+        }
+      }
+      return count;
+    }
+    add(shape, value) { return this.op(shape, value, 'add'); }
+    cut(shape) { return this.op(shape, 0, 'cut'); }
+    paint(shape, value) { return this.op(shape, value, 'paint'); }
+    under(shape, value) { return this.op(shape, value, 'under'); }
+    get(i, j, k) { return i < 0 || j < 0 || k < 0 || i >= this.nx || j >= this.ny || k >= this.nz ? 0 : this.data[i + this.nx * (j + this.ny * k)]; }
+    // Recolour every solid voxel that touches empty space (exposed skin) via fn(x,y,z,cur,exposedAxis).
+    skin(fn) {
+      const s = this.size;
+      for (let k = 0; k < this.nz; k++) for (let j = 0; j < this.ny; j++) for (let i = 0; i < this.nx; i++) {
+        const idx = i + this.nx * (j + this.ny * k), cur = this.data[idx];
+        if (!cur) continue;
+        let axis = -1;
+        if (!this.get(i + 1, j, k) || !this.get(i - 1, j, k)) axis = 0;
+        else if (!this.get(i, j + 1, k) || !this.get(i, j - 1, k)) axis = 1;
+        else if (!this.get(i, j, k + 1) || !this.get(i, j, k - 1)) axis = 2;
+        if (axis < 0) continue;
+        const v = fn(this.min[0] + (i + .5) * s, this.min[1] + (j + .5) * s, this.min[2] + (k + .5) * s, cur, axis);
+        if (v !== undefined) this.data[idx] = v;
+      }
+    }
+    // Remove every voxel overlapping solid space reported by test(x,y,z) in parent coordinates (+ optional offset).
+    // boxTest(x0,y0,z0,x1,y1,z1) is a fast exact path used when the grid frame is a pure translation.
+    clip(test, offset = [0, 0, 0], inset = .0015, boxTest = null) {
+      const s = this.size, e = this.matrix.elements, h = s / 2 - inset;
+      const pureTranslation = Math.abs(e[0] - 1) < 1e-9 && Math.abs(e[5] - 1) < 1e-9 && Math.abs(e[10] - 1) < 1e-9 && Math.abs(e[1]) + Math.abs(e[2]) + Math.abs(e[4]) + Math.abs(e[6]) + Math.abs(e[8]) + Math.abs(e[9]) < 1e-9;
+      if (boxTest && pureTranslation) {
+        // boxTest is the exterior voxel grid {data,nx,ny,nz,ox,oz,size}: precompute overlapped cell ranges per axis.
+        const G = boxTest, S0 = G.size, tx = e[12] + offset[0], ty = e[13] + offset[1], tz = e[14] + offset[2];
+        const range = (n, o, t, go, gn) => {
+          const r0 = new Int32Array(n), r1 = new Int32Array(n);
+          for (let i = 0; i < n; i++) {
+            const c = o + (i + .5) * s + t;
+            r0[i] = Math.max(0, Math.floor((c - h - go) / S0)); r1[i] = Math.min(gn - 1, Math.floor((c + h - go) / S0));
+          }
+          return [r0, r1];
+        };
+        const [xi0, xi1] = range(this.nx, this.min[0], tx, G.ox, G.nx), [yj0, yj1] = range(this.ny, this.min[1], ty, 0, G.ny), [zk0, zk1] = range(this.nz, this.min[2], tz, G.oz, G.nz);
+        const gd = G.data, gnx = G.nx, gnxy = G.nx * G.ny;
+        let removed = 0;
+        for (let k = 0; k < this.nz; k++) for (let j = 0; j < this.ny; j++) {
+          let idx = this.nx * (j + this.ny * k);
+          for (let i = 0; i < this.nx; i++, idx++) {
+            if (!this.data[idx]) continue;
+            let hit = false;
+            for (let c = zk0[k]; c <= zk1[k] && !hit; c++) for (let b = yj0[j]; b <= yj1[j] && !hit; b++) {
+              const row = c * gnxy + b * gnx;
+              for (let a = xi0[i]; a <= xi1[i]; a++) if (gd[row + a]) { hit = true; break; }
+            }
+            if (hit) { this.data[idx] = 0; removed++; }
+          }
+        }
+        return removed;
+      }
+      let removed = 0;
+      for (let k = 0; k < this.nz; k++) for (let j = 0; j < this.ny; j++) for (let i = 0; i < this.nx; i++) {
+        const idx = i + this.nx * (j + this.ny * k);
+        if (!this.data[idx]) continue;
+        const cx = this.min[0] + (i + .5) * s, cy = this.min[1] + (j + .5) * s, cz = this.min[2] + (k + .5) * s;
+        let hit = false;
+        for (let c = 0; c < 9 && !hit; c++) {
+          const fx = c === 8 ? cx : cx + (c & 1 ? h : -h), fy = c === 8 ? cy : cy + (c & 2 ? h : -h), fz = c === 8 ? cz : cz + (c & 4 ? h : -h);
+          const px = e[0] * fx + e[4] * fy + e[8] * fz + e[12] + offset[0];
+          const py = e[1] * fx + e[5] * fy + e[9] * fz + e[13] + offset[1];
+          const pz = e[2] * fx + e[6] * fy + e[10] * fz + e[14] + offset[2];
+          hit = test(px, py, pz);
+        }
+        if (hit) { this.data[idx] = 0; removed++; }
+      }
+      return removed;
+    }
+    count() { let n = 0; for (const v of this.data) if (v) n++; return n; }
+    // Copy another grid of identical dimensions mirrored across its local X axis (used for the twin seats).
+    mirrorFrom(src) {
+      for (let k = 0; k < this.nz; k++) for (let j = 0; j < this.ny; j++) {
+        const row = this.nx * (j + this.ny * k);
+        for (let i = 0; i < this.nx; i++) this.data[row + i] = src.data[row + this.nx - 1 - i];
+      }
+    }
+  }
+
+  // ---- Greedy face mesher: merges coplanar exposed faces of equal (material, variant). ----
+  function mesh(grid, buckets) {
+    const dims = [grid.nx, grid.ny, grid.nz], s = grid.size, o = grid.min;
+    const e = grid.matrix.elements;
+    const nm = new THREE.Matrix3().getNormalMatrix(grid.matrix).elements;
+    const data = grid.data, st = [1, grid.nx, grid.nx * grid.ny];
+    let quads = 0;
+    for (let d = 0; d < 3; d++) {
+      const u = (d + 1) % 3, v = (d + 2) % 3;
+      const x = [0, 0, 0], q = [0, 0, 0]; q[d] = 1;
+      const W = dims[u], H = dims[v];
+      const mask = new Int16Array(W * H);
+      for (x[d] = -1; x[d] < dims[d];) {
+        let n = 0;
+        const hasA = x[d] >= 0, hasB = x[d] < dims[d] - 1, sd = st[d], su = st[u], sv = st[v], base0 = x[d] * sd;
+        for (let j = 0; j < H; j++) {
+          let base = base0 + j * sv;
+          for (let i = 0; i < W; i++, base += su) {
+            const a = hasA ? data[base] : 0;
+            const b = hasB ? data[base + sd] : 0;
+            mask[n++] = (a && !b) ? a : (b && !a) ? -b : 0;
+          }
+        }
+        x[d]++;
+        n = 0;
+        for (let j = 0; j < H; j++) {
+          for (let i = 0; i < W;) {
+            const c = mask[n];
+            if (!c) { i++; n++; continue; }
+            let w = 1; while (i + w < W && mask[n + w] === c) w++;
+            let h = 1, done = false;
+            for (; j + h < H; h++) {
+              for (let k = 0; k < w; k++) if (mask[n + k + h * W] !== c) { done = true; break; }
+              if (done) break;
+            }
+            x[u] = i; x[v] = j;
+            const du = [0, 0, 0], dv = [0, 0, 0]; du[u] = w; dv[v] = h;
+            emit(buckets, grid, c, d, x, du, dv, s, o, e, nm);
+            quads++;
+            for (let l = 0; l < h; l++) for (let k = 0; k < w; k++) mask[n + k + l * W] = 0;
+            i += w; n += w;
+          }
+        }
+      }
+    }
+    return quads;
+  }
+  function emit(buckets, grid, c, d, x, du, dv, s, o, e, nm) {
+    const val = Math.abs(c), mat = val >> 3;
+    const key = grid.parent + '|' + grid.layer + '|' + grid.name + '|' + mat;
+    let b = buckets.get(key);
+    if (!b) { b = { parent: grid.parent, layer: grid.layer, name: grid.name, mat, p: [], n: [], c: [] }; buckets.set(key, b); }
+    const corners = [
+      [x[0], x[1], x[2]],
+      [x[0] + du[0], x[1] + du[1], x[2] + du[2]],
+      [x[0] + du[0] + dv[0], x[1] + du[1] + dv[1], x[2] + du[2] + dv[2]],
+      [x[0] + dv[0], x[1] + dv[1], x[2] + dv[2]]
+    ];
+    const order = c > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2];
+    const nl = [0, 0, 0]; nl[d] = c > 0 ? 1 : -1;
+    let nx = nm[0] * nl[0] + nm[3] * nl[1] + nm[6] * nl[2], ny = nm[1] * nl[0] + nm[4] * nl[1] + nm[7] * nl[2], nz = nm[2] * nl[0] + nm[5] * nl[1] + nm[8] * nl[2];
+    const len = Math.hypot(nx, ny, nz) || 1; nx /= len; ny /= len; nz /= len;
+    const cr = LINEAR[val * 3], cg = LINEAR[val * 3 + 1], cb = LINEAR[val * 3 + 2];
+    // Gentle directional bake keeps 1 cm steps readable under flat studio light.
+    const shade = nl[1] > 0 ? 1.0 : nl[1] < 0 ? .78 : (d === 0 ? .9 : .94);
+    for (const ci of order) {
+      const p = corners[ci];
+      const fx = o[0] + p[0] * s, fy = o[1] + p[1] * s, fz = o[2] + p[2] * s;
+      b.p.push(e[0] * fx + e[4] * fy + e[8] * fz + e[12], e[1] * fx + e[5] * fy + e[9] * fz + e[13], e[2] * fx + e[6] * fy + e[10] * fz + e[14]);
+      b.n.push(nx, ny, nz);
+      b.c.push(cr * shade, cg * shade, cb * shade);
+    }
+  }
+  function toGeometry(b) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(b.p, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(b.n, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(b.c, 3));
+    const p = b.p, mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+    for (let i = 0; i < p.length; i += 3) for (let a = 0; a < 3; a++) { const q = p[i + a]; if (q < mn[a]) mn[a] = q; if (q > mx[a]) mx[a] = q; }
+    g.boundingBox = new THREE.Box3(new THREE.Vector3(...mn), new THREE.Vector3(...mx));
+    g.boundingSphere = g.boundingBox.getBoundingSphere(new THREE.Sphere());
+    return g;
+  }
+  return { S, Grid, mesh, toGeometry, smoothstep };
+})();
+
+/* ==== src/js/117_homura_interior.js ==== */
+// ==== HOMURA RT-A ultimate interior (2002 FD3S Spirit R Type A motif, RHD) / VH.HomuraVoxel, VH.HomuraInteriorMaterials / VH.HomuraInterior ====
+// Rollback switch: set ENABLE_HOMURA_INTERIOR = false (or open the page with ?homuraInterior=0) to restore the exact
+// pre-interior HOMURA RT-A behaviour. Every hook elsewhere is gated on model.homuraInterior, which is then never created.
+const ENABLE_HOMURA_INTERIOR = true;
+VH.HomuraInterior = (() => {
+  const { S, Grid, mesh, toGeometry, smoothstep } = VH.HomuraVoxel;
+  const v = VH.HomuraInteriorMaterials.v;
+  // Short material ids (see VH.HomuraInteriorMaterials.DEFS).
+  const M = { carpet: 1, trim: 2, soft: 3, leather: 4, stitch: 5, fabric: 6, kevlar: 7, alloy: 8, chrome: 9, dial: 10, ink: 11,
+    needle: 12, void: 13, liner: 14, turn: 15, warn: 16, pilot: 17, lcd: 18, rubber: 19, mesh: 20, dome: 21, mirror: 22, red: 23, steel: 24 };
+  const LAYER = { NEAR: 0, MID: 1, FAR: 2 }; // layer = farthest interior tier at which the part is still drawn
+  // RHD layout constants (metres, car frame: +X right / driver, -Z front, +Y up).
+  const SEAT_X = .375, SEAT_RECLINE = .25, SEAT_JUNCTION_Z = .42;
+  const HUB = [SEAT_X, .775, -.145], WHEEL_TILT = .38, WHEEL_R = .120;
+  const CLUSTER = { pos: [SEAT_X, .80, -.365], tilt: -.21 };
+  const STACK = { tiltX: -.2165, yawY: .149 };
+  function enabled() {
+    if (!ENABLE_HOMURA_INTERIOR) return false;
+    try { if (typeof location !== 'undefined' && /[?&]homuraInterior=0\b/.test(location.search || '')) return false; } catch (e) { /* file contexts */ }
+    return true;
+  }
+  function handles(car, model) {
+    return enabled() && car && car.id === 'homura' && car.type === 'rotaryCoupe' && model && model.voxelSize < .2;
+  }
+
+  // ---------- Cabin measurement from the existing exterior voxel grid (read-only) ----------
+  function cabinEnv(model) {
+    const g = model.voxelGrid;
+    const cell = (x, y, z) => {
+      const xi = Math.floor((x - g.ox) / g.size), yi = Math.floor(y / g.size), zi = Math.floor((z - g.oz) / g.size);
+      if (xi < 0 || yi < 0 || zi < 0 || xi >= g.nx || yi >= g.ny || zi >= g.nz) return 0;
+      return g.data[xi + g.nx * (yi + g.ny * zi)];
+    };
+    const solid = (x, y, z) => cell(x, y, z) !== 0;
+    const solidBox = (x0, y0, z0, x1, y1, z1) => {
+      const s = g.size;
+      const i0 = Math.max(0, Math.floor((x0 - g.ox) / s)), i1 = Math.min(g.nx - 1, Math.floor((x1 - g.ox) / s));
+      const j0 = Math.max(0, Math.floor(y0 / s)), j1 = Math.min(g.ny - 1, Math.floor(y1 / s));
+      const k0 = Math.max(0, Math.floor((z0 - g.oz) / s)), k1 = Math.min(g.nz - 1, Math.floor((z1 - g.oz) / s));
+      for (let k = k0; k <= k1; k++) for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if (g.data[i + g.nx * (j + g.ny * k)]) return true;
+      return false;
+    };
+    let F = .35;
+    for (let y = .7; y > 0; y -= g.size / 2) if (solid(SEAT_X, y, .2)) { F = (Math.floor(y / g.size) + 1) * g.size; break; }
+    let doorInner = .80;
+    for (let x = 0; x < .95; x += g.size / 4) if (solid(x, F + .15, 0)) { doorInner = g.ox + Math.floor((x - g.ox) / g.size) * g.size; break; }
+    const ceiling = (x, z) => {
+      for (let y = F + .45; y < 1.4; y += g.size / 2) {
+        const c = cell(x, y, z);
+        if (c) return { y: Math.floor(y / g.size) * g.size, glass: c % 8 === 2 };
+      }
+      return { y: 1.25, glass: true };
+    };
+    return { g, cell, solid, solidBox, F, doorInner, shift: doorInner - .80, ceiling, size: g.size };
+  }
+
+  // ---------- Small geometry helpers ----------
+  function seg(a, b, width, thick, thinAxis) {
+    const d = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]), L = d.length(); d.normalize();
+    const side = new THREE.Vector3().crossVectors(d, new THREE.Vector3(...thinAxis)).normalize();
+    const nrm = new THREE.Vector3().crossVectors(side, d).normalize();
+    const c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], h = [width / 2, thick / 2, L / 2];
+    const ex = [0, 1, 2].map(i => Math.abs(side.getComponent(i)) * h[0] + Math.abs(nrm.getComponent(i)) * h[1] + Math.abs(d.getComponent(i)) * h[2]);
+    return S.fn([c[0] - ex[0], c[1] - ex[1], c[2] - ex[2]], [c[0] + ex[0], c[1] + ex[1], c[2] + ex[2]], (x, y, z) => {
+      const px = x - c[0], py = y - c[1], pz = z - c[2];
+      return Math.max(Math.abs(px * side.x + py * side.y + pz * side.z) - h[0], Math.abs(px * nrm.x + py * nrm.y + pz * nrm.z) - h[1], Math.abs(px * d.x + py * d.y + pz * d.z) - h[2]);
+    });
+  }
+  const frameMatrix = (pos, rot) => new THREE.Matrix4().compose(new THREE.Vector3(...pos),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(rot ? rot[0] : 0, rot ? rot[1] : 0, rot ? rot[2] : 0)), new THREE.Vector3(1, 1, 1));
+  const hashv = (x, y, z, n) => Math.floor(VH.Math.hash(Math.round(x * 500), Math.round(y * 500), Math.round(z * 500)) * n);
+
+  // =====================================================================================
+  // Assemblies. Every function receives (B, E) where B registers grids and E is the cabin environment.
+  // =====================================================================================
+  function buildTub(B, E) {
+    const F = E.F;
+    const tub = B.grid({ size: .02, min: [-.82, F, -.62], max: [.82, F + .2, .72], layer: LAYER.FAR, name: 'cabin tub' });
+    // Moulded carpet floor + toe board ramp + transmission tunnel.
+    tub.add(S.fn([-.82, F, -.62], [.82, F + .2, .72], (x, y, z) => {
+      const ax = Math.abs(x);
+      let top = F + .02;
+      if (z < -.45) top = Math.max(top, F + Math.min(.13, (-.45 - z) * 1.05));
+      const tunnelHalf = .095 + Math.max(0, F + .15 - y) * .35;
+      if (ax < tunnelHalf && z < .66) top = Math.max(top, F + .15);
+      return y <= top ? -1 : 1;
+    }), (x, y, z) => v(M.carpet, (hashv(x, y, z, 7) === 0) ? 1 : (Math.abs(x) < .14 && y > F + .03 ? 2 : 0)));
+    // Footwell kick panels (kept inboard of the swinging door-card corner: |x| <= 0.735).
+    for (const s of [-1, 1]) {
+      tub.add(S.box([s * .715, F + .14, -.535], [.04, .28, .09], { r: .01 }), v(M.trim, 0));
+    }
+    // Scuff plates along both door openings: brushed alloy with dark rubber border (Type A sill finisher motif, no logo).
+    const plates = B.grid({ size: .01, min: [-.80, F, -.46], max: [.80, F + .03, .58], layer: LAYER.NEAR, name: 'scuff plates' });
+    for (const s of [-1, 1]) {
+      plates.add(S.box([s * .755, F + .012, .06], [.075, .024, .98], { r: .004 }), (x, y, z) => {
+        const edge = Math.abs(Math.abs(x) - .755) > .028 || Math.abs(z - .06) > .47;
+        return edge ? v(M.rubber, 0) : v(M.alloy, (Math.round(z * 100) % 3 === 0) ? 1 : 0);
+      });
+      plates.paint(S.box([s * .755, F + .022, .06], [.03, .004, .32]), v(M.alloy, 3)); // raised embossed centre band
+    }
+  }
+
+  function buildDash(B, E) {
+    const dash = B.grid({ size: .01, min: [-.80, .46, -.64], max: [.80, .93, -.27], layer: LAYER.FAR, name: 'dashboard' });
+    const stackFace = (x, y) => -.385 + (.80 - y) * .22 - .15 * x;
+    dash.add(S.fn([-.80, .46, -.64], [.80, .93, -.27], (x, y, z) => {
+      const ax = Math.abs(x);
+      if (ax > .745) return 1;
+      // Top skin follows the screen base; clip() later removes anything meeting the windscreen.
+      const top = .838 - Math.max(0, -.40 - z) * .12;
+      let rear;
+      if (x > .13) { // driver side: cockpit wrap and knee panel
+        rear = y > .70 ? -.372 : -.395 - (.70 - y) * .32;
+        if (y < .53) return 1;
+      } else if (x < -.13) { // passenger side: upper pad and glovebox face slanting into the footwell
+        rear = y > .74 ? -.398 : -.398 - (.74 - y) * .50;
+        if (y < .53) return 1;
+      } else { // centre stack, angled to the driver
+        rear = Math.min(stackFace(x, y), -.30);
+        if (y > .79) rear = -.395;
+      }
+      // Driver binnacle hood (overhanging lip, wraps the cluster)
+      const hood = x > .15 && x < .60 && y > .70 && y < .898 && z < -.305;
+      let inside = (y <= top && z <= rear) || hood;
+      // Rounded rear-top edge
+      if (inside && !hood && y > top - .028 && z > rear - .028) {
+        const dy = (y - (top - .028)) / .028, dz = (z - (rear - .028)) / .028;
+        if (dy * dy + dz * dz > 1) inside = false;
+      }
+      if (hood && y > .874) { // rounded hood brow
+        const dz = (z - (-.325)) / .02, dy = (y - .874) / .024;
+        if (z > -.325 && dz * dz + dy * dy > 1) inside = false;
+      }
+      return inside ? -1 : 1;
+    }), (x, y, z) => {
+      const ax = Math.abs(x);
+      if (x > .13 && y < .72 && z > -.47) return v(M.trim, 1);
+      if (ax <= .13 && y < .79) return v(M.soft, 0);
+      return v(M.trim, (hashv(x, y, z, 9) === 0) ? 3 : 0);
+    });
+    // Cluster pocket inside the binnacle (meter assembly sits here, see buildMeters()).
+    dash.cut(S.box(clusterPoint([0, 0, .06]), [.43, .168, .2], { rot: [CLUSTER.tilt, 0, 0] }));
+    // Steering column aperture in the knee panel.
+    dash.cut(S.cyl(columnPoint(-.20), .05, .16, 2, { rot: [-WHEEL_TILT, 0, 0] }));
+    // Spirit R soft-coat meter hood skin + centre panel skin (matte grey-black).
+    dash.skin((x, y, z, cur, axis) => {
+      if (x > .15 && x < .60 && y > .84) return v(M.soft, 2);
+      if (Math.abs(x) <= .13 && y < .79 && y > .45) return v(M.soft, axis === 2 ? 0 : 1);
+      if (z < -.555 && Math.abs(x) < .62 && axis === 1) return v(M.void, 0); // defroster slots under the screen
+      return undefined;
+    });
+    // Glovebox outline + latch, centre speaker grille.
+    dash.paint(S.fn([-.68, .54, -.60], [-.16, .74, -.36], (x, y, z) => {
+      const onX = Math.abs(x + .65) < .006 || Math.abs(x + .19) < .006, onY = Math.abs(y - .725) < .006 || Math.abs(y - .565) < .006;
+      return (x > -.656 && x < -.184 && y > .559 && y < .731 && (onX || onY)) ? -1 : 1;
+    }), v(M.void, 1));
+    dash.add(S.box([-.42, .70, stackFaceGlove(.70) + .004], [.06, .014, .012]), v(M.alloy, 0));
+    dash.paint(S.box([0, .835, -.50], [.14, .02, .07]), (x, y, z) => v(M.mesh, (Math.round(x * 100) + Math.round(z * 100)) % 2));
+    // Centre vents: twin oval openings with dark ducts.
+    for (const vx of [-.052, .052]) dash.cut(S.cyl(stackPoint([vx, .135, 0]), .028, .07, 2, { rot: [STACK.tiltX, STACK.yawY, 0] }));
+    for (const vx of [-.052, .052]) dash.add(S.cyl(stackPoint([vx, .135, -.035]), .027, .012, 2, { rot: [STACK.tiltX, STACK.yawY, 0] }), v(M.void, 0));
+    // Dash-end side vents (driver right, passenger left).
+    for (const s of [-1, 1]) {
+      dash.cut(S.box([s * .665, .775, -.372], [.10, .056, .06], { r: .012 }));
+      dash.add(S.box([s * .665, .775, -.39], [.098, .054, .012]), v(M.void, 0));
+    }
+    // Audio / climate recess in the centre stack.
+    dash.cut(S.box(stackPoint([0, -.075, 0]), [.19, .075, .04], { rot: [STACK.tiltX, STACK.yawY, 0] }));
+    dash.add(S.box(stackPoint([0, -.075, -.018]), [.19, .075, .008], { rot: [STACK.tiltX, STACK.yawY, 0] }), v(M.trim, 2));
+  }
+  function stackFaceGlove(y) { return -.398 - (.74 - y) * .50; }
+  function clusterPoint(p) { return new THREE.Vector3(...p).applyMatrix4(frameMatrix(CLUSTER.pos, [CLUSTER.tilt, 0, 0])).toArray(); }
+  function stackPoint(p) { return new THREE.Vector3(...p).applyMatrix4(stackMatrix()).toArray(); }
+  function stackMatrix() { const y0 = .62; return frameMatrix([0, y0, -.385 + (.80 - y0) * .22], [STACK.tiltX, STACK.yawY, 0]); }
+  function columnPoint(dz) { return new THREE.Vector3(0, 0, dz).applyMatrix4(frameMatrix(HUB, [-WHEEL_TILT, 0, 0])).toArray(); }
+
+  function buildStackDetails(B) {
+    // Centre stack controls in the stack face frame (x along face, y up face, z out of the face).
+    const st = B.grid({ size: .01, min: [-.13, -.17, -.04], max: [.13, .17, .04], matrix: stackMatrix(), layer: LAYER.NEAR, name: 'centre stack controls' });
+    // Vent louvers: horizontal blades + a centre vertical vane.
+    for (const vx of [-.052, .052]) {
+      for (const dy of [-.012, .0, .012]) st.add(S.box([vx, .135 + dy, -.006], [.05, .004, .02]), v(M.trim, 2));
+      st.add(S.box([vx, .135, -.004], [.006, .046, .016]), v(M.alloy, 2));
+      st.add(S.cyl([vx, .135, .002], .03, .006, 2, { inner: .024 }), v(M.chrome, 0)); // bright ring
+    }
+    // Hazard switch (red, round) sits left of the vents as on the Spirit R fascia.
+    st.add(S.cyl([-.106, .13, .004], .011, .014, 2), v(M.trim, 0));
+    // Climate: 3 rotary dials with pointer marks.
+    for (const cx of [-.07, 0, .07]) {
+      st.add(S.cyl([cx, .045, .006], .021, .014, 2), v(M.trim, 3));
+      st.add(S.cyl([cx, .045, .012], .016, .01, 2, { r: .003 }), v(M.alloy, 1));
+      st.paint(S.box([cx, .055, .016], [.004, .01, .004]), v(M.red, 1));
+    }
+    // 2-DIN head unit face, buttons and display.
+    st.add(S.box([0, -.075, -.01], [.176, .062, .012]), v(M.trim, 2));
+    st.add(S.box([0, -.062, -.002], [.08, .012, .006]), v(M.lcd, 0));
+    for (let i = 0; i < 6; i++) st.add(S.box([-.075 + i * .03, -.094, -.002], [.018, .008, .006]), v(M.alloy, i % 2));
+    st.add(S.cyl([-.072, -.066, 0], .009, .012, 2), v(M.alloy, 0));
+    st.add(S.cyl([.072, -.066, 0], .009, .012, 2), v(M.alloy, 0));
+    // Hazard cap is its own pivot so it can depress and light (see update()).
+    return st;
+  }
+
+  function buildMeters(B, model, hi) {
+    const cluster = new THREE.Group(); cluster.name = 'homura meter cluster';
+    cluster.position.set(...CLUSTER.pos); cluster.rotation.x = CLUSTER.tilt;
+    hi.root.add(cluster); B.parents.cluster = cluster;
+    const panel = B.grid({ size: .008, min: [-.208, -.08, -.04], max: [.208, .08, .008], parent: 'cluster', layer: LAYER.MID, name: 'meter cluster' });
+    panel.add(S.box([0, 0, -.02], [.41, .156, .04], { r: .012 }), (x, y, z) => v(M.soft, (Math.abs(y) > .07 || Math.abs(x) > .198) ? 1 : 0));
+    const gauges = [
+      { id: 'tach', x: 0, y: .004, r: .052, from: -180, to: 90, major: 10 },
+      { id: 'speed', x: .122, y: -.002, r: .047, from: -140, to: 139, major: 10 },
+      { id: 'boost', x: -.098, y: .030, r: .026, from: -120, to: 30, major: 3 },
+      { id: 'temp', x: -.100, y: -.034, r: .026, from: -135, to: -45, major: 3 },
+      { id: 'fuel', x: -.162, y: -.006, r: .024, from: -135, to: -45, major: 3 }
+    ];
+    hi.gauges = {};
+    for (const gg of gauges) {
+      panel.cut(S.cyl([gg.x, gg.y, -.012], gg.r, .024, 2));
+      panel.paint(S.cyl([gg.x, gg.y, -.028], gg.r, .008, 2), (x, y) => {
+        const rx = x - gg.x, ry = y - gg.y, rad = Math.hypot(rx, ry), th = Math.atan2(rx, ry) * 180 / Math.PI;
+        const span = gg.to - gg.from;
+        if (rad > gg.r - .0105) {
+          for (let k = 0; k < gg.major; k++) {
+            const tk = gg.from + span * k / (gg.major - 1);
+            if (Math.abs(((th - tk + 540) % 360) - 180) * Math.PI / 180 * rad < .0042) return v(M.ink, 0);
+          }
+          if (gg.id === 'tach' && th > gg.from + span * 8 / 9 - 1 && th <= gg.to + 2) return v(M.red, 0); // 8-9 x1000 r/min red zone
+          if (gg.id === 'speed' && rad > gg.r - .006 && th > gg.from + span * 6 / 9) return v(M.red, 1);
+        }
+        return v(M.dial, rad < gg.r * .45 ? 2 : 0);
+      });
+      panel.add(S.cyl([gg.x, gg.y, -.004], gg.r + .0075, .016, 2, { inner: gg.r - .0005 }), v(M.chrome, 0));
+      panel.add(S.cyl([gg.x, gg.y, -.012], gg.r < .03 ? .0055 : .0075, .008, 2), v(M.ink, 0)); // centre cap
+      // Needle on its own pivot: rotation.z = -angle (clockwise from 12 o'clock).
+      const pivot = new THREE.Group(); pivot.name = 'gauge needle ' + gg.id;
+      pivot.position.set(gg.x, gg.y, -.016); cluster.add(pivot);
+      const key = 'needle:' + gg.id; B.parents[key] = pivot;
+      const ng = B.grid({ size: .008, min: [-.004, -.016, -.004], max: [.004, gg.r, .004], parent: key, layer: LAYER.NEAR, name: 'gauge needles' });
+      ng.add(S.box([0, gg.r * .38, 0], [.006, gg.r * .95, .006]), v(M.needle, 0));
+      hi.gauges[gg.id] = { pivot, from: gg.from, to: gg.to, value: 0 };
+      pivot.rotation.z = -gg.from * Math.PI / 180;
+    }
+    // Odometer LCD in the speedometer, green turn arrows and warning-lamp strip.
+    panel.paint(S.box([.122, -.030, -.028], [.022, .008, .008]), v(M.lcd, 0));
+    const arrows = [[-.056, .066, -1], [.064, .066, 1]];
+    for (const [ax, ay, dir] of arrows) panel.paint(S.fn([ax - .014, ay - .01, -.008], [ax + .014, ay + .01, .001], (x, y) => {
+      const u = (x - ax) * dir, w = Math.abs(y - ay);
+      return (u > -.012 && u < .012 && w < .011 - (u + .012) * .45 && (u > 0 || w < .004)) ? -1 : 1;
+    }), v(M.turn, 0));
+    for (let i = 0; i < 6; i++) panel.paint(S.box([.07 + i * .02, -.069, -.004], [.008, .008, .008]), v(i === 1 ? M.pilot : (i % 2 ? M.trim : M.warn), 0));
+    hi.cluster = cluster;
+    hi.dials = gauges;
+    addNumerals(cluster, gauges, hi);
+  }
+  // Printed dial graphics (numerals / fine ticks) generated in-memory on a canvas; 3D rings, ticks and needles stay voxels.
+  function addNumerals(cluster, gauges, hi) {
+    if (typeof document === 'undefined' || !document.createElement) return;
+    const W = .41, H = .156, px = 2600;
+    const c = document.createElement('canvas');
+    if (!c || !c.getContext) return;
+    c.width = Math.round(W * px); c.height = Math.round(H * px);
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, c.width, c.height);
+    const P = (x, y) => [(x + W / 2) * px, (H / 2 - y) * px];
+    const label = (gg, frac, text, color, rr = .64) => {
+      const th = (gg.from + (gg.to - gg.from) * frac) * Math.PI / 180;
+      const [X, Y] = P(gg.x + Math.sin(th) * gg.r * rr, gg.y + Math.cos(th) * gg.r * rr);
+      ctx.fillStyle = color; ctx.fillText(text, X, Y);
+    };
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const gg of gauges) {
+      const [cx, cy] = P(gg.x, gg.y), R = gg.r * px;
+      const minor = gg.id === 'tach' ? 45 : gg.id === 'speed' ? 36 : 8;
+      ctx.strokeStyle = '#151618'; ctx.lineWidth = 2;
+      for (let k = 0; k <= minor; k++) {
+        const th = (gg.from + (gg.to - gg.from) * k / minor) * Math.PI / 180;
+        ctx.beginPath(); ctx.moveTo(cx + Math.sin(th) * R * .8, cy - Math.cos(th) * R * .8); ctx.lineTo(cx + Math.sin(th) * R * .9, cy - Math.cos(th) * R * .9); ctx.stroke();
+      }
+      ctx.font = 'bold ' + Math.round(gg.r * px * (gg.r > .04 ? .2 : .28)) + 'px sans-serif';
+      if (gg.id === 'tach') {
+        for (let k = 0; k <= 9; k++) label(gg, k / 9, String(k), k >= 8 ? '#b0141c' : '#151618');
+        ctx.font = Math.round(R * .11) + 'px sans-serif'; ctx.fillStyle = '#151618'; ctx.fillText('x1000r/min', cx, cy - R * .32);
+      } else if (gg.id === 'speed') {
+        for (let k = 0; k <= 9; k++) label(gg, k / 9, String(k * 20), k >= 6 ? '#b0141c' : '#151618', .66);
+        ctx.font = Math.round(R * .13) + 'px sans-serif'; ctx.fillStyle = '#151618'; ctx.fillText('km/h', cx, cy - R * .30);
+      } else if (gg.id === 'boost') {
+        label(gg, 0, '-', '#151618'); label(gg, .55, '0', '#151618'); label(gg, 1, '+10', '#151618', .55);
+        ctx.font = Math.round(R * .2) + 'px sans-serif'; ctx.fillStyle = '#151618'; ctx.fillText('BOOST', cx + R * .1, cy + R * .45);
+      } else if (gg.id === 'temp') { label(gg, 0, 'C', '#151618'); label(gg, 1, 'H', '#151618'); }
+      else if (gg.id === 'fuel') { label(gg, 0, 'E', '#151618'); label(gg, .5, '½', '#151618'); label(gg, 1, 'F', '#151618'); }
+    }
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4;
+    const mat = new THREE.MeshStandardMaterial({ map: tex, alphaTest: .45, transparent: false, roughness: .5, emissive: 0xf4f1e2, emissiveMap: tex, emissiveIntensity: 0 });
+    mat.userData.homuraInterior = true;
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(W, H), mat);
+    plane.position.z = -.0236; plane.name = 'gauge numerals'; plane.userData.homuraInterior = true; plane.userData.homuraLayer = LAYER.NEAR;
+    cluster.add(plane);
+    hi.extraMeshes.push({ mesh: plane, layer: LAYER.NEAR });
+    hi.numeralMaterial = mat;
+  }
+
+  function buildSteering(B, model, hi) {
+    const tilt = new THREE.Group(); tilt.name = 'steering column tilt';
+    tilt.position.set(...HUB); tilt.rotation.x = -WHEEL_TILT;
+    const spin = new THREE.Group(); spin.name = 'steering wheel';
+    tilt.add(spin); hi.root.add(tilt);
+    B.parents.column = tilt; B.parents.steer = spin;
+    model.steering = spin;
+    const w = B.grid({ size: .01, min: [-.14, -.14, -.05], max: [.14, .14, .04], parent: 'steer', layer: LAYER.MID, name: 'steering wheel' });
+    // NARDI-style round rim: black leather, red cross-stitch on the inner edge, perforated 9/3 grips.
+    w.add(S.torus([0, 0, 0], WHEEL_R, .0145, 2), (x, y, z) => {
+      const rad = Math.hypot(x, y), th = Math.atan2(y, x);
+      if (rad < WHEEL_R - .006 && Math.abs(z) < .005 && Math.floor((th + Math.PI) / .06) % 2 === 0) return v(M.stitch, 0); // single thin baseball-stitch row on the inner rim
+      const grip = Math.abs(Math.cos(th)) > .82;
+      if (grip && (Math.round(x * 100) + Math.round(y * 100) + Math.round(z * 100)) % 2 === 0) return v(M.leather, 3);
+      return v(M.leather, grip ? 1 : 0);
+    });
+    // Three spokes (9, 3 and 6 o'clock) blending into the hub.
+    for (const s of [-1, 1]) w.add(S.box([s * .074, -.006, -.004], [.09, .032, .016], { r: .006, rot: [0, 0, s * .08] }), v(M.trim, 0));
+    w.add(S.box([0, -.075, -.004], [.036, .09, .016], { r: .006 }), v(M.trim, 0));
+    w.add(S.box([0, -.082, .006], [.022, .04, .006]), v(M.alloy, 3)); // bottom-spoke metallic plaque
+    // Horn pad: circular, recessed ring, plain AKATSUKI disc (no real-world logo).
+    w.add(S.cyl([0, 0, .004], .048, .03, 2, { r: .008 }), v(M.leather, 1));
+    w.cut(S.torus([0, 0, .019], .034, .0035, 2));
+    w.add(S.cyl([0, 0, .016], .011, .008, 2), v(M.alloy, 0));
+    w.add(S.cyl([0, 0, -.03], .028, .04, 2), v(M.trim, 2)); // boss
+    // Column shroud, stalks and ignition cylinder (do not spin).
+    const col = B.grid({ size: .01, min: [-.15, -.07, -.30], max: [.15, .05, -.02], parent: 'column', layer: LAYER.MID, name: 'steering column' });
+    col.add(S.box([0, -.012, -.16], [.085, .075, .24], { r: .016 }), v(M.trim, 0));
+    const stalks = B.grid({ size: .01, min: [-.15, -.05, -.10], max: [.15, .04, -.02], parent: 'column', layer: LAYER.NEAR, name: 'column stalks' });
+    stalks.add(S.cap([.04, .004, -.062], [.128, .016, -.055], .0065), v(M.trim, 1)); // RHD: turn-signal / lighting stalk on the right
+    stalks.add(S.cyl([.126, .016, -.055], .009, .022, 0), v(M.alloy, 1));
+    stalks.add(S.cap([-.04, .004, -.062], [-.124, .012, -.055], .0065), v(M.trim, 1)); // wiper stalk on the left
+    col.add(S.cyl([.046, -.03, -.13], .012, .014, 0), v(M.chrome, 0)); // ignition key cylinder
+    col.paint(S.box([.054, -.03, -.13], [.004, .004, .012]), v(M.void, 0));
+  }
+
+  function buildSeat(B, E, side) {
+    // side: +1 driver (right), -1 passenger (left). Seat frame origin = H-rail base on the carpet.
+    const xc = side * SEAT_X, F = E.F + .02, r = SEAT_RECLINE, cr = Math.cos(r), sr = Math.sin(r);
+    const name = 'seat RECARO ' + (side > 0 ? 'driver' : 'passenger');
+    const g = B.grid({ size: .01, min: [-.27, 0, -.47], max: [.27, .75, .27], matrix: frameMatrix([xc, F, SEAT_JUNCTION_Z]), layer: LAYER.FAR, name });
+    const W = h => h < .38 ? .24 : h < .48 ? .24 - .09 * smoothstep(.38, .48, h) : .15;
+    // Row-wise evaluation of the bucket fields (per-column terms precomputed) keeps the 1 cm seat build fast.
+    {
+      const sz = g.size, nx = g.nx, ny = g.ny, nz = g.nz, d0 = g.data;
+      const AX = new Float32Array(nx), WING = new Float32Array(nx), EAR = new Float32Array(nx), TOP4 = new Float32Array(nx), CB1 = new Float32Array(nx), CB2 = new Float32Array(nx);
+      for (let i = 0; i < nx; i++) {
+        const ax = Math.abs(g.min[0] + (i + .5) * sz); AX[i] = ax;
+        WING[i] = smoothstep(.135, .215, ax); EAR[i] = smoothstep(.095, .14, ax); TOP4[i] = .07 * Math.pow(Math.min(1, ax / .15), 4);
+        CB1[i] = smoothstep(.13, .18, ax); CB2[i] = smoothstep(.205, .24, ax);
+      }
+      for (let k = 0; k < nz; k++) {
+        const z = g.min[2] + (k + .5) * sz;
+        const frontRaise = .035 * smoothstep(-.26, -.42, z), bolsterRear = .55 + .45 * smoothstep(-.35, -.05, z);
+        const nose = z < -.405 ? Math.pow((-.405 - z) / .04, 2) * .045 : 0;
+        for (let j = 0; j < ny; j++) {
+          const y = g.min[1] + (j + .5) * sz, h = y * cr + z * sr, d = z * cr - y * sr;
+          const backRow = h >= .025 && h <= .70;
+          const w = W(h), wing = h < .42 ? smoothstep(0, .09, h) : 1 - smoothstep(.42, .48, h);
+          const earRow = h > .50 ? .034 * (1 - smoothstep(.66, .70, h)) : 0;
+          const lumbar = h > .07 && h < .25 ? .012 * Math.sin((h - .07) / .18 * Math.PI) : 0;
+          const cushRow = z >= -.445 && z <= .03 && y >= .028;
+          let idx = nx * (j + ny * k);
+          for (let i = 0; i < nx; i++, idx++) {
+            const ax = AX[i];
+            let val = 0;
+            if (backRow && ax <= w && h <= .70 - TOP4[i] && d <= .07 - .03 * (ax / w) * (ax / w)) {
+              let dF = -.062 - .105 * WING[i] * wing;
+              if (earRow && ax > .095) dF -= earRow * EAR[i];
+              if (ax < .13) dF -= lumbar;
+              if (d >= dF) {
+                const x = g.min[0] + (i + .5) * sz;
+                const shell = d > .032 || (ax > w - .018 && d > dF + .045) || (h > .70 - TOP4[i] - .014 && d > -.01);
+                val = shell ? v(M.kevlar, kevlarWeave(x, y, z)) : ax < .13 && h > .13 && h < .44 ? v(M.fabric, 0) : ax >= .13 ? v(M.fabric, 2) : v(M.fabric, 4);
+              }
+            }
+            if (!val && cushRow && ax <= .24) {
+              const top = .115 + frontRaise + .075 * CB1[i] * bolsterRear - .045 * CB2[i] - nose;
+              if (y <= top) {
+                const x = g.min[0] + (i + .5) * sz;
+                val = (y < .062 || (ax > .226 && y < top - .028)) ? v(M.kevlar, kevlarWeave(x, y, z)) : v(M.fabric, ax >= .13 ? 2 : 0);
+              }
+            }
+            if (val) d0[idx] = val;
+          }
+        }
+      }
+    }
+    // Horizontal pleats (4 upper + lumbar pads) and seat seams carved one voxel deep.
+    g.skin((x, y, z, cur) => {
+      if ((cur >> 3) !== M.fabric) return undefined;
+      const h = y * cr + z * sr, ax = Math.abs(x);
+      if (z > -.1 && h > .12 && h < .45 && ax < .125 && Math.abs(((h - .13) % .064) - .032) > .027) return v(M.fabric, 1);
+      if (z > -.1 && h > .03 && h < .12 && ax < .125 && Math.abs(h - .085) < .006) return v(M.fabric, 1);
+      if (Math.abs(ax - .132) < .006) return v(M.fabric, 3);
+      if (z < -.05 && y < .2 && ax < .125 && (Math.abs(z + .32) < .006 || Math.abs(z + .20) < .006 || Math.abs(z + .085) < .006)) return v(M.fabric, 1);
+      return undefined;
+    });
+    // Open shoulder-harness holes (tops lean inward "/ \"), dark grommet lining.
+    for (const s of [-1, 1]) {
+      const hc = .525, dc = -.01, cy = hc * cr - dc * sr, cz = hc * sr + dc * cr;
+      const rot = [r, 0, s * .33];
+      g.paint(S.ell([s * .085, cy, cz], [.024, .052, .2], { rot }), v(M.void, 1));
+      g.cut(S.ell([s * .085, cy, cz], [.013, .04, .2], { rot }));
+    }
+    // Outboard shoulder belt guide loop (Type A RECARO).
+    {
+      const hc = .40, dc = -.04, cy = hc * cr - dc * sr, cz = hc * sr + dc * cr;
+      g.add(S.box([side * .248, cy, cz], [.016, .06, .04], { r: .004, rot: [r, 0, 0] }), v(M.trim, 0));
+      g.cut(S.box([side * .25, cy, cz], [.03, .036, .016], { rot: [r, 0, 0] }));
+    }
+    // Side mounts (brushed alloy) and floor rails (steel) — all inside the seat grid.
+    for (const s of [-1, 1]) {
+      g.add(S.box([s * .25, .07, -.12], [.012, .09, .28], { r: .004 }), v(M.steel, 1)); // dark satin knee-pad bezel (no bright strip)
+      g.add(S.box([s * .175, .014, -.17], [.03, .028, .52]), v(M.steel, 0));
+    }
+    return g;
+  }
+  function kevlarWeave(x, y, z) {
+    // Twill weave: charcoal carbon + olive-gold aramid tows at 1 cm pitch.
+    const i = Math.round(x * 100), j = Math.round(y * 100), k = Math.round(z * 100);
+    const t = (((i + j * 2 + k) % 4) + 4) % 4;
+    return t < 2 ? 0 : (t === 2 ? 1 : 3);
+  }
+
+  function buildConsole(B, E) {
+    const F = E.F;
+    const con = B.grid({ size: .01, min: [-.13, F, -.36], max: [.13, F + .26, .62], layer: LAYER.MID, name: 'centre console' });
+    con.add(S.fn([-.13, F, -.36], [.13, F + .26, .62], (x, y, z) => {
+      const ax = Math.abs(x);
+      const half = z < .08 ? .112 - Math.max(0, z - .0) * .05 : .102;
+      if (ax > half) return 1;
+      let top = z < .14 ? F + .19 : F + .19 + .045 * smoothstep(.14, .19, z);
+      if (z > .56) top -= (z - .56) * 1.2;
+      if (ax > half - .02) top -= (ax - (half - .02)) * .9;
+      return (y <= top && z >= -.345 && z <= .60) ? -1 : 1;
+    }), (x, y, z) => {
+      const ax = Math.abs(x);
+      if (z < .14 && y > F + .175) return v(M.soft, 0); // Spirit R soft-coat console top
+      if (z > .19 && y > F + .22) return v(M.leather, 0); // lidded box / armrest
+      if (ax > .095 && z < .08) return v(M.leather, 2); // knee pads
+      return v(M.trim, 0);
+    });
+    // Storage tray in front of the shifter, armrest lid seam, three switches.
+    con.cut(S.box([0, F + .19, -.29], [.13, .03, .07], { r: .008 }));
+    con.paint(S.box([0, F + .235, .195], [.21, .02, .008]), v(M.void, 0));
+    // Shifter boot opening
+    con.cut(S.cyl([0, F + .19, -.08], .042, .03, 1));
+    // Handbrake slot (driver side)
+    con.cut(S.box([.052, F + .19, .10], [.028, .03, .17]));
+    const sw = B.grid({ size: .01, min: [-.08, F + .18, -.25], max: [.08, F + .22, -.15], layer: LAYER.NEAR, name: 'console switches' });
+    for (const sx of [-.04, 0, .04]) sw.add(S.box([sx, F + .195, -.2], [.022, .012, .02], { r: .003 }), v(M.trim, 3));
+    sw.paint(S.box([.04, F + .201, -.2], [.008, .002, .008]), v(M.pilot, 0));
+    // 5MT shifter: circular bezel, red-stitched leather boot, leather knob with red seam.
+    const sh = B.grid({ size: .01, min: [-.06, F + .17, -.14], max: [.06, F + .36, -.02], layer: LAYER.MID, name: 'shifter' });
+    sh.add(S.cyl([0, F + .193, -.08], .05, .008, 1, { inner: .036 }), v(M.steel, 2)); // satin boot-retainer ring
+    sh.add(S.fn([-.05, F + .17, -.13], [.05, F + .29, -.03], (x, y, z) => {
+      const u = (y - (F + .17)) / .11;
+      if (u < 0 || u > 1) return 1;
+      const rad = .042 - .028 * Math.pow(u, .7);
+      return Math.hypot(x, z + .08) <= rad ? -1 : 1;
+    }), (x, y, z) => {
+      const th = Math.atan2(x, z + .08);
+      for (const a of [Math.PI / 4, -Math.PI / 4, 3 * Math.PI / 4, -3 * Math.PI / 4]) if (Math.abs(th - a) < .14) return v(M.stitch, 0);
+      return v(M.leather, (Math.round(y * 100) % 3 === 0) ? 2 : 0);
+    });
+    sh.add(S.cyl([0, F + .30, -.08], .008, .03, 1), v(M.chrome, 0));
+    sh.add(S.ell([0, F + .33, -.08], [.025, .027, .025]), (x, y, z) => Math.abs(y - (F + .33)) < .005 ? v(M.stitch, 0) : v(M.leather, 0));
+    sh.paint(S.cyl([0, F + .355, -.08], .012, .006, 1), v(M.alloy, 3)); // shift-pattern cap (plain)
+    // Handbrake: leather grip with red stitch, chrome release button, red-stitched boot.
+    const hb = B.grid({ size: .01, min: [.01, F + .15, -.02], max: [.10, F + .30, .22], layer: LAYER.MID, name: 'handbrake' });
+    hb.add(S.cap([.052, F + .19, .17], [.052, F + .255, .015], .016), (x, y, z) => {
+      if (z > .11) return v(M.steel, 1); // lever arm below the grip
+      return Math.abs(x - .052) < .005 && y > F + .24 ? v(M.stitch, 0) : v(M.leather, 0);
+    });
+    hb.add(S.cyl([.052, F + .258, .004], .007, .016, 2, { rot: [-.38, 0, 0] }), v(M.chrome, 0));
+    hb.add(S.box([.052, F + .19, .10], [.03, .028, .15], { r: .01 }), (x, y, z) => Math.abs(x - .052) < .004 ? v(M.stitch, 0) : v(M.leather, 2));
+  }
+
+  function buildPedals(B, E) {
+    const F = E.F;
+    const p = B.grid({ size: .01, min: [-.56, F, -.60], max: [.55, F + .30, -.38], layer: LAYER.NEAR, name: 'pedal box' });
+    const padRot = [-.55, 0, 0];
+    // RHD, driver's left to right: clutch, brake, accelerator (+ dead pedal and Type A passenger footrest).
+    const drilled = (cx, cy, cz, wpad, hpad) => {
+      p.add(S.box([cx, cy, cz], [wpad, hpad, .012], { r: .006, rot: padRot }), v(M.alloy, 0));
+      for (const dx of [-.02, 0, .02]) for (const dy of [-.022, 0, .022]) p.cut(S.box([cx + dx, cy + dy * Math.cos(.55), cz - dy * Math.sin(.55)], [.009, .009, .03], { rot: padRot }));
+      p.add(S.box([cx, cy - .006, cz - .010], [wpad - .016, hpad - .016, .008], { rot: padRot }), v(M.void, 0)); // dark backing visible through holes
+      p.add(S.cap([cx, cy + .02, cz + .02], [cx, F + .27, -.56], .008), v(M.steel, 1));
+    };
+    drilled(.24, F + .115, -.455, .062, .074);
+    drilled(.345, F + .12, -.452, .074, .07);
+    // Accelerator: taller ribbed pad.
+    p.add(S.box([.462, F + .10, -.46], [.048, .11, .014], { r: .006, rot: padRot }), (x, y) => v(M.alloy, Math.round(y * 100) % 2 ? 2 : 0));
+    for (let k = -2; k <= 2; k++) p.add(S.box([.462, F + .104 + k * .02 * Math.cos(.55), -.453 - k * .02 * Math.sin(.55)], [.044, .006, .008], { rot: padRot }), v(M.rubber, 0));
+    p.add(S.cap([.462, F + .15, -.44], [.462, F + .27, -.56], .007), v(M.steel, 1));
+    // Driver dead pedal (black, ribbed).
+    p.add(S.box([.15, F + .085, -.49], [.065, .12, .018], { r: .006, rot: [-.78, 0, 0] }), (x, y) => v(M.rubber, Math.round(y * 100) % 2));
+    // Type A exclusive perforated aluminium passenger footrest.
+    p.add(S.box([-.40, F + .085, -.495], [.20, .15, .012], { r: .008, rot: [-.78, 0, 0] }), v(M.alloy, 3));
+    for (let i = -4; i <= 4; i++) for (let j = -3; j <= 3; j++) {
+      if ((i + j) % 2) continue;
+      p.cut(S.box([-.40 + i * .02, F + .085 + j * .02 * Math.cos(.78), -.495 - j * .02 * Math.sin(.78)], [.009, .009, .03], { rot: [-.78, 0, 0] }));
+    }
+    p.add(S.box([-.40, F + .078, -.502], [.18, .13, .006], { rot: [-.78, 0, 0] }), v(M.void, 0));
+  }
+
+  function buildDoorCard(B, E, door, side) {
+    // side +1: right / driver door (doors[0]); -1: left / passenger door (doors[1]). Built in car space, parented to the door.
+    const F = E.F, sh = E.shift, key = side > 0 ? 'door0' : 'door1';
+    const pos = door.position.toArray();
+    const mtx = new THREE.Matrix4().makeTranslation(-pos[0], -pos[1], -pos[2]);
+    const name = side > 0 ? 'door card driver' : 'door card passenger';
+    const x0 = side > 0 ? .60 : -.90, x1 = side > 0 ? .90 : -.60;
+    const card = B.grid({ size: .01, min: [x0, F + .03, -.52], max: [x1, .86, .63], matrix: mtx, parent: key, layer: LAYER.FAR, name, clipOffset: pos });
+    const armFrom = side > 0 ? -.10 : .14;
+    const xin = (y, z) => {
+      let b = .765;
+      if (y > .69) b = .748 + Math.max(0, y - .80) * .9;
+      if (y < F + .10) b = .775;
+      if (z < -.44) b = Math.max(b, .765 + (-.44 - z) * .4);
+      if (z > .57) b += (z - .57) * .5;
+      if (y > .565 && y < .615 && z > armFrom && z < .40) {
+        const u = (y - .59) / .025;
+        b = Math.min(b, .70 + .025 * (1 - Math.sqrt(Math.max(0, 1 - u * u))) + (z > .36 ? (z - .36) * 1.2 : 0));
+      }
+      if (y > F + .06 && y < .47 && z > -.20 && z < .42) b = Math.min(b, .735);
+      return b + sh;
+    };
+    card.add(S.fn([x0, F + .03, -.52], [x1, .86, .63], (x, y, z) => {
+      const ax = x * side;
+      if (y < F + .035 || y > .845 || z < -.50 || z > .615 || ax > .812 + sh) return 1;
+      return ax >= xin(y, z) ? -1 : 1;
+    }), (x, y, z) => {
+      if (y > .70) return v(M.leather, (hashv(x, y, z, 11) === 0) ? 1 : 0);
+      if (y > .615 && y < .70) return v(M.trim, 3);
+      if (y > .565 && y <= .615 && z > armFrom && z < .40) return v(M.leather, 1);
+      return v(M.trim, (hashv(x, y, z, 13) === 0) ? 1 : 0);
+    });
+    // Map pocket opening.
+    card.cut(S.box([side * (.762 + sh), .452, .11], [.03, .05, .56]));
+    // Speaker grille (lower front).
+    const spk = [side * (.765 + sh), .48, -.37];
+    card.cut(S.cyl([spk[0] - side * .004, spk[1], spk[2]], .052, .012, 0));
+    card.add(S.cyl([spk[0] + side * .004, spk[1], spk[2]], .05, .012, 0), (x, y, z) => v(M.mesh, (Math.round(y * 100) + Math.round(z * 100)) % 2 ? 0 : 2));
+    card.add(S.cyl([spk[0] - side * .004, spk[1], spk[2]], .056, .008, 0, { inner: .05 }), v(M.trim, 2));
+    // Inner door handle recess.
+    card.cut(S.box([side * (.765 + sh), .68, -.255], [.024, .05, .11], { r: .008 }));
+    const fit = B.grid({ size: .01, min: [x0, .40, -.52], max: [x1, .80, .63], matrix: mtx, parent: key, layer: LAYER.MID, name: name + ' fittings', clipOffset: pos });
+    const det = B.grid({ size: .01, min: [x0, .40, -.52], max: [x1, .80, .63], matrix: mtx, parent: key, layer: LAYER.NEAR, name: name + ' switches', clipOffset: pos });
+    det.add(S.box([side * (.764 + sh), .68, -.262], [.012, .014, .072], { r: .004 }), v(M.chrome, 0)); // handle lever
+    det.add(S.box([side * (.76 + sh), .68, -.19], [.012, .016, .012]), v(M.red, 1)); // red lock tab
+    if (side > 0) {
+      // Driver card: wrap-around AC vent continuing the dash, soft-coat dual window switch panel.
+      card.cut(S.box([.765 + sh, .735, -.43], [.04, .06, .09], { r: .01 }));
+      card.add(S.box([.785 + sh, .735, -.43], [.012, .06, .09]), v(M.void, 0));
+      for (const dy of [-.02, 0, .02]) det.add(S.box([.768 + sh, .735 + dy, -.43], [.022, .005, .084]), v(M.trim, 2));
+      det.add(S.box([.766 + sh, .735, -.43], [.016, .056, .006]), v(M.alloy, 2));
+      fit.add(S.box([.722 + sh, .622, 0], [.045, .014, .15], { r: .005 }), v(M.soft, 0));
+      for (const dz of [-.03, .03]) det.add(S.box([.722 + sh, .632, dz], [.02, .01, .026], { r: .003 }), v(M.trim, 3));
+      det.add(S.box([.722 + sh, .631, .058], [.012, .008, .012]), v(M.trim, 1)); // lock switch
+      fit.add(S.box([.728 + sh, .555, .18], [.03, .02, .12], { r: .006 }), v(M.trim, 2)); // pull cup under the armrest
+      fit.cut(S.box([.712 + sh, .551, .18], [.02, .014, .10]));
+    } else {
+      // Passenger card: diagonal FD-style grab bar with window switch, rear armrest.
+      fit.add(S.cap([-.703 - sh, .60, .17], [-.703 - sh, .735, -.12], .013), v(M.leather, 1));
+      fit.add(S.box([-.735 - sh, .60, .17], [.06, .03, .03], { r: .006 }), v(M.trim, 2));
+      fit.add(S.box([-.735 - sh, .735, -.12], [.06, .04, .05], { r: .008 }), v(M.soft, 0));
+      det.add(S.box([-.712 - sh, .758, -.12], [.016, .01, .026], { r: .003 }), v(M.trim, 3));
+    }
+  }
+
+  function buildRoof(B, E) {
+    const F = E.F;
+    const liner = B.grid({ size: .02, min: [-.74, .98, -.10], max: [.74, 1.34, .70], layer: LAYER.FAR, name: 'headliner' });
+    const ceilMap = new Map();
+    const ceilAt = (x, z) => {
+      const k = Math.round(x * 50) + ':' + Math.round(z * 50);
+      if (!ceilMap.has(k)) ceilMap.set(k, E.ceiling(x, z));
+      return ceilMap.get(k);
+    };
+    liner.add(S.fn([-.74, .98, -.10], [.74, 1.34, .70], (x, y, z) => {
+      const c = ceilAt(x, z);
+      if (c.glass) return 1;
+      return (y <= c.y + .002 && y >= c.y - .03) ? -1 : 1;
+    }), (x, y, z) => v(M.liner, (hashv(x, y, z, 5) === 0) ? 1 : 0));
+    // Front header rail + rear roof bow trims.
+    liner.add(S.box([0, 1.215, -.005], [1.20, .03, .05], { r: .01 }), v(M.liner, 2));
+    liner.add(S.box([0, 1.215, .63], [1.10, .03, .05], { r: .01 }), v(M.liner, 2));
+    // A-pillar and B-pillar trims.
+    const pil = B.grid({ size: .02, min: [-.80, .74, -.60], max: [.80, 1.26, .76], layer: LAYER.MID, name: 'pillar trims' });
+    for (const s of [-1, 1]) {
+      pil.add(S.cap([s * .715, .845, -.505], [s * .635, 1.15, -.115], .024), v(M.liner, 2));
+      pil.add(S.box([s * .685, 1.0, .675], [.05, .40, .07], { r: .02 }), v(M.liner, 0));
+      pil.add(S.box([s * .765, F + .2, .76], [.07, .40, .22], { r: .015 }), v(M.trim, 0)); // quarter trim behind the door
+    }
+    // Sun visors folded against the headliner, rear-view mirror, dome lamp.
+    const acc = B.grid({ size: .01, min: [-.60, 1.08, -.10], max: [.60, 1.34, .40], layer: LAYER.MID, name: 'roof accessories' });
+    for (const s of [-1, 1]) {
+      const cz = .065, cy = ceilAt(s * .33, cz).y - .016;
+      acc.add(S.box([s * .33, cy, cz], [.30, .014, .12], { r: .006 }), v(M.liner, 2));
+      acc.add(S.cyl([s * .33, cy + .004, .006], .005, .30, 0), v(M.trim, 1));
+    }
+    const mz = .005, my = ceilAt(0, .03).y;
+    acc.add(S.box([0, my - .03, mz + .03], [.03, .05, .02]), v(M.trim, 0));
+    acc.add(S.box([0, my - .07, mz], [.19, .052, .024], { r: .01 }), v(M.trim, 0));
+    acc.add(S.box([0, my - .07, mz + .013], [.175, .04, .004]), v(M.mirror, 0));
+    const dy = ceilAt(0, .30).y;
+    const dome = B.grid({ size: .01, min: [-.08, dy - .04, .24], max: [.08, dy + .01, .36], layer: LAYER.NEAR, name: 'dome lamp' });
+    dome.add(S.box([0, dy - .012, .30], [.11, .016, .07], { r: .005 }), v(M.trim, 0));
+    dome.add(S.box([0, dy - .02, .30], [.08, .006, .045]), v(M.dome, 0));
+  }
+
+  function buildBelts(B, E) {
+    const F = E.F;
+    const belts = B.grid({ size: .01, min: [-.78, F, .18], max: [.78, 1.12, .72], layer: LAYER.MID, name: 'seatbelts' });
+    const bits = B.grid({ size: .01, min: [-.78, F, .18], max: [.78, 1.12, .72], layer: LAYER.NEAR, name: 'belt hardware' });
+    for (const s of [-1, 1]) {
+      const dRing = [s * .64, 1.05, .662], guide = [s * .632, .965, .555], latch = [s * .64, F + .24, .27], floorA = [s * .68, F + .04, .44];
+      belts.add(seg(dRing, guide, .042, .01, [1, 0, 0]), v(M.trim, 2));
+      belts.add(seg(guide, latch, .042, .01, [1, 0, 0]), v(M.trim, 2));
+      belts.add(seg(latch, floorA, .042, .01, [1, 0, 0]), v(M.trim, 2));
+      belts.add(seg(dRing, [s * .655, F + .16, .67], .042, .01, [1, 0, 0]), v(M.trim, 2)); // retractor run along the pillar
+      bits.add(S.box([s * .66, F + .10, .67], [.05, .12, .07], { r: .01 }), v(M.trim, 0)); // retractor housing
+      bits.add(S.box([dRing[0] + s * .006, dRing[1] + .01, dRing[2]], [.016, .05, .05], { r: .006 }), v(M.steel, 0)); // D-ring anchor
+      bits.add(S.box([latch[0] + s * .004, latch[1], latch[2]], [.016, .05, .03], { r: .004 }), v(M.chrome, 1)); // latch plate
+      // Inboard buckle on a stalk between seat and console, red release button.
+      const bx = s * .122;
+      bits.add(S.box([bx, F + .14, .455], [.014, .09, .022]), v(M.trim, 0));
+      bits.add(S.box([bx, F + .215, .45], [.018, .06, .03], { r: .006 }), v(M.trim, 1));
+      bits.add(S.box([bx, F + .247, .45], [.012, .006, .02]), v(M.red, 0));
+    }
+  }
+
+  function buildRear(B, E) {
+    const F = E.F;
+    const rear = B.grid({ size: .02, min: [-.80, F, .62], max: [.80, 1.0, 1.54], layer: LAYER.FAR, name: 'rear storage' });
+    // Type A 2-seater: behind-seat storage bins (no rear seats), raised centre bridge, partition, cargo deck.
+    rear.add(S.box([0, F + .095, .85], [1.50, .19, .26], { r: .02 }), (x, y, z) => v(M.carpet, Math.abs(x) < .13 ? 3 : 0));
+    rear.add(S.box([0, F + .2, .76], [.26, .04, .26], { r: .015 }), v(M.trim, 0));
+    rear.add(S.box([0, F + .16, 1.0], [1.12, .32, .04], { r: .01 }), v(M.carpet, 1));
+    rear.add(S.box([0, F + .03, 1.26], [1.06, .06, .50]), v(M.carpet, 0));
+    for (const s of [-1, 1]) {
+      rear.add(S.box([s * .535, F + .2, 1.24], [.04, .42, .56]), v(M.carpet, 2)); // wheel-house side covers
+      rear.add(S.box([s * .66, .76, 1.22], [.24, .06, .58]), v(M.carpet, 2));
+    }
+    rear.add(S.box([0, F + .25, 1.505], [1.06, .5, .04]), v(M.trim, 0)); // hatch-opening trim
+    // Bin lids (flush) with recessed finger pulls.
+    const lids = B.grid({ size: .01, min: [-.76, F + .17, .68], max: [.76, F + .22, 1.0], layer: LAYER.MID, name: 'storage lids' });
+    for (const s of [-1, 1]) {
+      lids.add(S.box([s * .42, F + .195, .835], [.50, .012, .24], { r: .004 }), v(M.carpet, 1));
+      lids.add(S.box([s * .42, F + .203, .735], [.08, .006, .02]), v(M.void, 0));
+      lids.add(S.box([s * .42, F + .198, .835], [.50, .006, .004]), v(M.trim, 2));
+    }
+    // Rear speakers on the strut-tower covers and rear strut bar.
+    const sp = B.grid({ size: .01, min: [-.78, .70, 1.0], max: [.78, .92, 1.45], layer: LAYER.MID, name: 'rear speakers' });
+    for (const s of [-1, 1]) {
+      sp.add(S.box([s * .64, .815, 1.30], [.13, .05, .16], { r: .012 }), v(M.trim, 0));
+      sp.add(S.cyl([s * .64, .842, 1.30], .045, .008, 1), (x, y, z) => v(M.mesh, (Math.round(x * 100) + Math.round(z * 100)) % 2 ? 0 : 1));
+    }
+    sp.add(S.cap([-.66, .82, 1.12], [.66, .82, 1.12], .016), v(M.steel, 2));
+    for (const s of [-1, 1]) sp.add(S.box([s * .65, .80, 1.12], [.07, .02, .08], { r: .005 }), v(M.steel, 0));
+  }
+
+  // =====================================================================================
+  function build(car, mats, model) {
+    const t0 = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    const E = cabinEnv(model);
+    const root = new THREE.Group(); root.name = 'passenger cell';
+    model.root.add(root); model.interior = root;
+    const hi = { root, env: E, meshes: [], extraMeshes: [], doorGroups: [], gauges: {}, materials: VH.HomuraInteriorMaterials.create(),
+      tier: null, doorOpen: [0, 0], speed: 0, hazardClock: 0, dome: 0 };
+    model.homuraInterior = hi;
+    if (VH.State && !model.auxiliary) { VH.State.doorTargets = [null, null]; hi.doorOpen = [VH.State.doorOpen || 0, VH.State.doorOpen || 0]; }
+    const B = { grids: [], parents: { root }, grid(o) { const g = new Grid(o); g.clipOffset = o.clipOffset || null; this.grids.push(g); return g; } };
+    model.doors.forEach((d, i) => {
+      const grp = new THREE.Group(); grp.name = i === 0 ? 'homura door card right' : 'homura door card left';
+      d.add(grp); hi.doorGroups.push(grp); B.parents['door' + i] = grp;
+    });
+    const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+    const timings = {};
+    const step = (label, fn) => { const t = now(); fn(); timings[label] = Math.round(now() - t); };
+    step('tub', () => buildTub(B, E));
+    step('dash', () => buildDash(B, E));
+    step('stack', () => buildStackDetails(B));
+    step('meters', () => buildMeters(B, model, hi));
+    step('steering', () => buildSteering(B, model, hi));
+    step('seats', () => {
+      // Twin seats are identical mirror images (outboard belt guide included), so the passenger seat mirrors the driver voxels.
+      const drv = buildSeat(B, E, 1);
+      const pas = B.grid({ size: drv.size, min: drv.min, max: [drv.min[0] + drv.nx * drv.size, drv.min[1] + drv.ny * drv.size, drv.min[2] + drv.nz * drv.size],
+        matrix: frameMatrix([-SEAT_X, E.F + .02, SEAT_JUNCTION_Z]), layer: LAYER.FAR, name: 'seat RECARO passenger' });
+      pas.mirrorFrom(drv);
+    });
+    step('console', () => buildConsole(B, E));
+    step('pedals', () => buildPedals(B, E));
+    step('doorCards', () => { buildDoorCard(B, E, model.doors[0], 1); buildDoorCard(B, E, model.doors[1], -1); });
+    step('roof', () => buildRoof(B, E));
+    step('belts', () => buildBelts(B, E));
+    step('rear', () => buildRear(B, E));
+    // Hazard switch cap: separate pivot so it can visibly depress and blink.
+    const hz = new THREE.Group(); hz.name = 'hazard switch';
+    hz.applyMatrix4(stackMatrix()); hz.updateMatrix(); root.add(hz); B.parents.hazard = hz; hi.hazardPivot = hz; hi.hazardRest = hz.position.clone();
+    const hg = B.grid({ size: .008, min: [-.124, .112, .0], max: [-.088, .148, .024], parent: 'hazard', layer: LAYER.NEAR, name: 'hazard button' });
+    hg.add(S.cyl([-.106, .13, .012], .0085, .012, 2), v(M.red, 0));
+    // Penetration safety net: no interior voxel may overlap exterior shell / glass / closed-door voxels.
+    const clipStats = {};
+    let tClip = now();
+    for (const g of B.grids) {
+      if (g.parent === 'root') clipStats[g.name] = (clipStats[g.name] || 0) + g.clip(E.solid, [0, 0, 0], .0015, E.g);
+      else if (g.clipOffset) clipStats[g.name] = (clipStats[g.name] || 0) + g.clip(E.solid, g.clipOffset, .0015, E.g);
+    }
+    // Mesh: greedy faces merged per (parent, LOD layer, part group, material).
+    timings.clip = Math.round(now() - tClip);
+    tClip = now();
+    const buckets = new Map();
+    let quads = 0, voxels = 0;
+    const perSize = {};
+    for (const g of B.grids) {
+      const n = g.count(); voxels += n;
+      const k = (g.size * 100).toFixed(1) + ' cm'; perSize[k] = (perSize[k] || 0) + n;
+      quads += mesh(g, buckets);
+    }
+    for (const b of buckets.values()) {
+      if (!b.p.length) continue;
+      const m = new THREE.Mesh(toGeometry(b), hi.materials.get(b.mat));
+      m.name = b.name + ' · ' + VH.HomuraInteriorMaterials.DEFS[b.mat].name;
+      m.castShadow = b.layer >= LAYER.MID; m.receiveShadow = true;
+      m.userData.homuraInterior = true; m.userData.homuraLayer = b.layer;
+      (B.parents[b.parent] || root).add(m);
+      hi.meshes.push({ mesh: m, layer: b.layer });
+    }
+    for (const e of hi.extraMeshes) hi.meshes.push(e);
+    timings.mesh = Math.round(now() - tClip);
+    hi.stats = { voxels, perSize, quads, triangles: quads * 2, meshes: hi.meshes.length, grids: B.grids.length, clipRemoved: clipStats, timings,
+      floorY: E.F, doorInner: E.doorInner, buildMs: Math.round((typeof performance !== 'undefined' ? performance.now() : Date.now()) - t0) };
+    model.steering = B.parents.steer;
+    if (VH.HomuraInteriorLOD) VH.HomuraInteriorLOD.apply(model, 0);
+    return hi;
+  }
+
+  // ---------- Live state: doors (independent L/R), gauges, lamps, switches ----------
+  function update(model, s, dt) {
+    const hi = model.homuraInterior;
+    if (!hi) return;
+    const angle = VH.CONFIG.carGfx.doorAngle;
+    const targets = s.doorTargets || [null, null];
+    for (let i = 0; i < 2; i++) {
+      const tgt = targets[i] === null || targets[i] === undefined ? s.doors : targets[i];
+      hi.doorOpen[i] = VH.Math.damp(hi.doorOpen[i], tgt ? 1 : 0, 6, dt);
+      if (Math.abs(hi.doorOpen[i] - (tgt ? 1 : 0)) < 1e-4) hi.doorOpen[i] = tgt ? 1 : 0;
+    }
+    model.doors[0].rotation.y = hi.doorOpen[0] * angle;
+    model.doors[1].rotation.y = -hi.doorOpen[1] * angle;
+    if (hi.tier === 3) return; // interior hidden: skip cosmetic animation work
+    const lights = !!s.lights, night = !!s.night;
+    // Speedometer reads the real wheel rotation rate (2.2 rad/s while the wheel-spin preview runs) x tyre radius.
+    const kmh = s.spin ? 2.2 * (model.car.radius || .32) * 3.6 : 0;
+    hi.speed = VH.Math.damp(hi.speed, kmh, 3, dt);
+    setGauge(hi, 'speed', hi.speed / 180);
+    setGauge(hi, 'tach', 0); // no engine simulation exists in this P1 showroom: tachometer rests at 0 r/min
+    setGauge(hi, 'boost', 0); setGauge(hi, 'temp', 0); setGauge(hi, 'fuel', 0);
+    const mats = hi.materials;
+    const illum = lights ? (night ? .30 : .10) : 0;
+    mats.setGlow('dial', illum);
+    if (hi.numeralMaterial) hi.numeralMaterial.emissiveIntensity = illum * .35;
+    mats.setGlow('needle', lights ? (night ? 1.0 : .45) : .08);
+    mats.setGlow('pilot', lights ? .9 : 0);
+    mats.setGlow('lcd', lights ? .35 : .12);
+    const doorAjar = Math.max(hi.doorOpen[0], hi.doorOpen[1]);
+    mats.setGlow('warn', doorAjar > .02 ? 1.8 : 0);
+    hi.dome = VH.Math.damp(hi.dome, doorAjar > .02 ? 1 : 0, 5, dt);
+    mats.setGlow('dome', hi.dome * 2.4);
+    hi.hazardClock = s.hazard ? hi.hazardClock + dt : 0;
+    const blink = s.hazard && (hi.hazardClock % .75) < .4;
+    mats.setGlow('turn', blink ? 2.6 : 0);
+    mats.setGlow('hazard', s.hazard ? (blink ? 2.2 : .5) : 0);
+    if (hi.hazardPivot) {
+      const n = new THREE.Vector3(0, 0, 1).applyQuaternion(hi.hazardPivot.quaternion);
+      hi.hazardPivot.position.copy(hi.hazardRest).addScaledVector(n, s.hazard ? -.004 : 0);
+    }
+  }
+  function setGauge(hi, id, frac) {
+    const gg = hi.gauges[id];
+    if (!gg) return;
+    gg.value = Math.max(0, Math.min(1, frac));
+    gg.pivot.rotation.z = -(gg.from + (gg.to - gg.from) * gg.value) * Math.PI / 180;
+  }
+
+  // ---------- Driver-seat camera ----------
+  const cam = { active: false, saved: null };
+  function eyeLocal(model) { return new THREE.Vector3(SEAT_X, model.homuraInterior.env.F + .61, .335); }
+  function canCockpit(s) { return !!(s.model && s.model.homuraInterior); }
+  function enterCockpit(s, camera) {
+    if (!canCockpit(s) || cam.active) return false;
+    cam.active = true; s.cockpit = true;
+    cam.saved = { fov: camera.fov, near: camera.near, autoRotate: s.autoRotate, yaw: s.yaw, pitch: s.pitch, distance: s.distance };
+    s.autoRotate = false;
+    const btn = typeof document !== 'undefined' && document.getElementById('rotate');
+    if (btn) btn.classList.remove('on');
+    camera.fov = 58; camera.near = .035;
+    VH.Scene.resize();
+    syncButtons(s);
+    return true;
+  }
+  function exitCockpit(s, camera) {
+    if (!cam.active) { s.cockpit = false; return false; }
+    cam.active = false; s.cockpit = false;
+    const sv = cam.saved;
+    camera.fov = sv.fov; camera.near = sv.near;
+    s.yaw = sv.yaw; s.pitch = sv.pitch; s.distance = sv.distance;
+    s.cameraYaw = sv.yaw; s.cameraPitch = sv.pitch; s.cameraDistance = sv.distance;
+    s.autoRotate = sv.autoRotate;
+    const btn = typeof document !== 'undefined' && document.getElementById('rotate');
+    if (btn) btn.classList.toggle('on', !!s.autoRotate);
+    VH.Scene.resize();
+    syncButtons(s);
+    return true;
+  }
+  function cockpitCamera(camera, s) {
+    if (!cam.active) return false;
+    if (!canCockpit(s)) { exitCockpit(s, camera); return false; }
+    const m = s.model;
+    const lookYaw = VH.Math.clamp(s.yaw - cam.saved.yaw, -1.25, 1.25);
+    const lookPitch = VH.Math.clamp(-.13 - (s.pitch - cam.saved.pitch) * .9, -.75, .45);
+    const eye = eyeLocal(m);
+    const dir = new THREE.Vector3(Math.sin(lookYaw) * Math.cos(lookPitch), Math.sin(lookPitch), -Math.cos(lookYaw) * Math.cos(lookPitch));
+    const target = eye.clone().add(dir);
+    m.root.localToWorld(eye); m.root.localToWorld(target);
+    camera.position.copy(eye); camera.up.set(0, 1, 0); camera.lookAt(target);
+    camera.updateMatrixWorld();
+    return true;
+  }
+  function toggleCockpit() {
+    const s = VH.State, camera = VH.Scene.camera;
+    if (cam.active) exitCockpit(s, camera); else enterCockpit(s, camera);
+  }
+  function toggleDoor(i) {
+    const s = VH.State, hi = s.model && s.model.homuraInterior;
+    if (!hi) return;
+    s.doorTargets = s.doorTargets || [null, null];
+    const cur = s.doorTargets[i] === null || s.doorTargets[i] === undefined ? s.doors : s.doorTargets[i];
+    s.doorTargets[i] = !cur;
+    syncButtons(s);
+  }
+  function toggleHazard() {
+    const s = VH.State;
+    if (!(s.model && s.model.homuraInterior)) return;
+    s.hazard = !s.hazard;
+    syncButtons(s);
+  }
+  // Called by the shared 'O' / door button: both doors follow the synchronised toggle again.
+  function syncDoorsToggle() { const s = VH.State; s.doorTargets = [null, null]; syncButtons(s); }
+  function onKey(key) {
+    const s = VH.State;
+    if (!(s.model && s.model.homuraInterior)) return false;
+    if (key === 'c') { toggleCockpit(); return true; }
+    if (key === 'd') { toggleDoor(0); return true; }
+    if (key === 'a') { toggleDoor(1); return true; }
+    if (key === 'h') { toggleHazard(); return true; }
+    if (key === 'escape' && cam.active && !s.photo) { toggleCockpit(); return true; }
+    return false;
+  }
+  function doorState(s, i) { const t = s.doorTargets && s.doorTargets[i]; return t === null || t === undefined ? !!s.doors : !!t; }
+  function syncButtons(s) {
+    if (typeof document === 'undefined') return;
+    const bar = document.getElementById('homuraBar');
+    if (!bar) return;
+    const on = !!(s.model && s.model.homuraInterior);
+    bar.hidden = !on;
+    const set = (id, v) => { const el = document.getElementById(id); if (el) { el.classList.toggle('on', v); el.setAttribute('aria-pressed', String(v)); } };
+    set('cockpit', !!cam.active); set('doorDriver', doorState(s, 0)); set('doorPassenger', doorState(s, 1)); set('hazard', !!s.hazard);
+  }
+  function bindUI() {
+    if (typeof document === 'undefined') return;
+    const $ = id => document.getElementById(id);
+    if (!$('homuraBar')) return;
+    $('cockpit').onclick = toggleCockpit;
+    $('doorDriver').onclick = () => toggleDoor(0);
+    $('doorPassenger').onclick = () => toggleDoor(1);
+    $('hazard').onclick = toggleHazard;
+  }
+  return { ENABLED: ENABLE_HOMURA_INTERIOR, enabled, handles, build, update, cockpitCamera, enterCockpit, exitCockpit, toggleCockpit,
+    toggleDoor, toggleHazard, syncDoorsToggle, onKey, syncButtons, bindUI, get cockpitActive() { return cam.active; }, LAYER, M,
+    constants: { SEAT_X, HUB, WHEEL_TILT, WHEEL_R, CLUSTER, SEAT_RECLINE, SEAT_JUNCTION_Z } };
+})();
+
+/* ==== src/js/118_homura_interior_lod.js ==== */
+// ==== HOMURA RT-A interior LOD: 4 independent tiers driven by camera distance / VH.HomuraInterior / VH.HomuraInteriorLOD ====
+// Independent from the exterior VH.DistanceDetail tiers: voxel sizes never grow with distance, parts are simply culled.
+//   INT_NEAR   (<= 9.6 m, back below 9.0 m)  : every part incl. 0.8-1 cm switches, needles, numerals, stitching hardware
+//   INT_MID    (<= 13.8 m, back below 12.9 m): dashboard, seats, wheel, console, door cards, belts, cluster housing
+//   INT_FAR    (<= 19.0 m, back below 17.8 m): primary forms only (tub, dash body, seats, door-card bodies, headliner, bins)
+//   INT_HIDDEN (> 19.0 m)                    : whole interior hidden, animation work skipped
+VH.HomuraInteriorLOD = (() => {
+  const THRESHOLDS = { nearToMid: 9.6, midToNear: 9.0, midToFar: 13.8, farToMid: 12.9, farToHidden: 19.0, hiddenToFar: 17.8 };
+  const TIER_IDS = ['INT_NEAR', 'INT_MID', 'INT_FAR', 'INT_HIDDEN'];
+  function computeTier(prev, dist) {
+    const T = THRESHOLDS;
+    if (prev === null || prev === undefined) return dist <= T.nearToMid ? 0 : dist <= T.midToFar ? 1 : dist <= T.farToHidden ? 2 : 3;
+    if (prev === 0) return dist > T.farToHidden ? 3 : dist > T.midToFar ? 2 : dist > T.nearToMid ? 1 : 0;
+    if (prev === 1) return dist < T.midToNear ? 0 : dist > T.farToHidden ? 3 : dist > T.midToFar ? 2 : 1;
+    if (prev === 2) return dist < T.midToNear ? 0 : dist < T.farToMid ? 1 : dist > T.farToHidden ? 3 : 2;
+    return dist < T.midToNear ? 0 : dist < T.farToMid ? 1 : dist < T.hiddenToFar ? 2 : 3;
+  }
+  function apply(model, tier) {
+    const hi = model && model.homuraInterior;
+    if (!hi) return 0;
+    hi.tier = tier;
+    const shown = tier < 3;
+    hi.root.visible = shown;
+    for (const g of hi.doorGroups) g.visible = shown;
+    let active = 0, triangles = 0;
+    for (const e of hi.meshes) {
+      const vis = shown && e.layer >= tier;
+      e.mesh.visible = vis;
+      if (vis) {
+        active++;
+        const geo = e.mesh.geometry; triangles += (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
+        e.mesh.castShadow = tier === 0 && e.layer >= 1 && !e.mesh.userData.noShadow;
+      }
+    }
+    hi.activeMeshes = active; hi.activeTriangles = triangles;
+    return active;
+  }
+  // Called from VH.DistanceDetail.update with the same camera->vehicle distance. Returns true when the tier changed.
+  function update(model, dist) {
+    const hi = model && model.homuraInterior;
+    if (!hi) return false;
+    const forced = VH.State && VH.State.cockpit && VH.State.model === model ? 0 : null;
+    const next = forced !== null ? forced : computeTier(hi.tier, dist);
+    if (next !== hi.tier) { apply(model, next); return true; }
+    return false;
+  }
+  function tierCode(model) { const t = model && model.homuraInterior ? model.homuraInterior.tier : null; return t === null || t === undefined ? '' : TIER_IDS[t]; }
+  // Full teardown on rebuild / car switch: merged geometries, every cached interior material, the numeral canvas texture.
+  function dispose(model) {
+    const hi = model && model.homuraInterior;
+    if (!hi) return { geometries: 0, materials: 0, textures: 0 };
+    const geos = new Set(), mats = new Set(), texs = new Set();
+    for (const e of hi.meshes) {
+      const m = e.mesh;
+      if (m.geometry && !(m.geometry.userData && m.geometry.userData.shared)) geos.add(m.geometry);
+      (Array.isArray(m.material) ? m.material : [m.material]).forEach(x => x && mats.add(x));
+    }
+    if (hi.materials && hi.materials.cache) hi.materials.cache.forEach(m => mats.add(m));
+    if (hi.numeralMaterial) mats.add(hi.numeralMaterial);
+    mats.forEach(m => { ['map', 'emissiveMap'].forEach(k => { if (m[k]) texs.add(m[k]); }); });
+    geos.forEach(g => g.dispose()); texs.forEach(t => t.dispose()); mats.forEach(m => m.dispose());
+    for (const e of hi.meshes) if (e.mesh.parent) e.mesh.parent.remove(e.mesh);
+    for (const g of hi.doorGroups) if (g.parent) g.parent.remove(g);
+    const out = { geometries: geos.size, materials: mats.size, textures: texs.size };
+    hi.meshes.length = 0; hi.extraMeshes.length = 0; hi.disposed = out;
+    model.homuraInterior = null;
+    return out;
+  }
+  return { THRESHOLDS, TIER_IDS, computeTier, apply, update, tierCode, dispose };
 })();
 
 /* ==== src/js/120_parts_materials.js ==== */
@@ -6342,7 +7685,8 @@ VH.DistanceDetail = (() => {
 
   function applyTier(model, tier) {
     if (!model || !model.detailEntries) return 0;
-    if (model.interior) model.interior.visible = model.voxelSize < 0.2 && tier <= 1;
+    // HOMURA RT-A interior visibility is owned by VH.HomuraInteriorLOD (independent 4-tier interior LOD).
+    if (model.interior && !model.homuraInterior) model.interior.visible = model.voxelSize < 0.2 && tier <= 1;
     let activeMeshes = 0;
     const entries = model.detailEntries;
     for (let i = 0; i < entries.length; i++) {
@@ -6355,7 +7699,8 @@ VH.DistanceDetail = (() => {
       }
     }
     model.detailTier = tier;
-    model.activeMeshes = activeMeshes;
+    model.exteriorActiveMeshes = activeMeshes;
+    model.activeMeshes = activeMeshes + (model.homuraInterior ? model.homuraInterior.activeMeshes || 0 : 0);
     return activeMeshes;
   }
 
@@ -6364,7 +7709,7 @@ VH.DistanceDetail = (() => {
     const entries = [];
     const counts = [0, 0, 0];
     model.root.traverse(obj => {
-      if (!obj.isMesh) return;
+      if (!obj.isMesh || obj.userData.homuraInterior) return;
       const spec = classifyMesh(obj, model);
       entries.push({ mesh: obj, ...spec });
       for (const t of [0, 1, 2]) {
@@ -6387,11 +7732,16 @@ VH.DistanceDetail = (() => {
     const dist = camera.position.distanceTo(tmpCenter);
     model.cameraDistance = dist;
     const nextTier = computeTier(model.detailTier, dist);
+    let changed = false;
     if (nextTier !== model.detailTier) {
       applyTier(model, nextTier);
-      return true;
+      changed = true;
     }
-    return false;
+    if (model.homuraInterior && VH.HomuraInteriorLOD && VH.HomuraInteriorLOD.update(model, dist)) {
+      model.activeMeshes = (model.exteriorActiveMeshes || 0) + (model.homuraInterior.activeMeshes || 0);
+      changed = true;
+    }
+    return changed;
   }
 
   function updateAll(models, camera) {
@@ -6507,6 +7857,7 @@ VH.Scene = (()=>{
     root.traverse(o=>{if(o.geometry&&!o.geometry.userData.shared)o.geometry.dispose();});
   }
   function disposeModel(model) {
+    if(model.homuraInterior&&VH.HomuraInteriorLOD){VH.HomuraInteriorLOD.dispose(model);VH.State.hazard=false;VH.State.doorTargets=[null,null];}
     scene.remove(model.root);disposeGeometry(model.root);
     const materials=new Set();
     model.root.traverse(o=>{if(o.isMesh)materials.add(o.userData.originalMaterial||o.material);});
@@ -6539,7 +7890,8 @@ VH.Scene = (()=>{
     s.loading=false;
     document.getElementById('partCount').textContent=model.activeMeshes+' MESHES';
     document.getElementById('loader').classList.add('off');
-    document.getElementById('stageLod').textContent='VOXEL '+VH.CONFIG.carGfx.voxelSizes[s.lod].toFixed(2)+' m · '+VH.DistanceDetail.tierCode(model);
+    document.getElementById('stageLod').textContent='VOXEL '+VH.CONFIG.carGfx.voxelSizes[s.lod].toFixed(2)+' m · '+VH.DistanceDetail.tierCode(model)+(model.homuraInterior?' · '+VH.HomuraInteriorLOD.tierCode(model):'');
+    if(VH.HomuraInterior){if(!model.homuraInterior&&VH.HomuraInterior.cockpitActive)VH.HomuraInterior.exitCockpit(s,camera);VH.HomuraInterior.syncButtons(s);}
     VH.UI.save();
   }
   function spawnAuxiliaryVehicle(carOrIndex,pos=[0,0,0],rotY=0) {
@@ -6564,7 +7916,7 @@ VH.Scene = (()=>{
     renderer.setPixelRatio(Math.min(devicePixelRatio||1,VH.CONFIG.carGfx.pixelRatio));
     renderer.setSize(vw,vh);
     camera.aspect=vw/vh;camera.updateProjectionMatrix();
-    camera.projectionMatrix.elements[8]=vw>1080&&vh>540?.20:0;
+    camera.projectionMatrix.elements[8]=vw>1080&&vh>540&&!VH.State.cockpit?.20:0; // HOMURA driver view keeps a centred frustum
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(vw,vh);
   }
@@ -6574,6 +7926,7 @@ VH.Scene = (()=>{
     s.doorOpen=VH.Math.damp(s.doorOpen,s.doors?1:0,6,dt);
     m.doors[0].rotation.y=s.doorOpen*VH.CONFIG.carGfx.doorAngle;
     m.doors[1].rotation.y=-s.doorOpen*VH.CONFIG.carGfx.doorAngle;
+    if(m.homuraInterior)VH.HomuraInterior.update(m,s,dt); // independent L/R doors + live cockpit state (HOMURA RT-A only)
 
     if(m.wing&&(m.car.type==='hyper'||m.car.type==='proto'))m.wing.rotation.x=s.doors?-.5:Math.sin(s.time*.7)*.025;
     m.steering.rotation.z=-s.steer*4.71;
@@ -6607,11 +7960,12 @@ VH.Scene = (()=>{
     camera.position.set(Math.sin(s.cameraYaw)*Math.cos(s.cameraPitch)*d,camY,-Math.cos(s.cameraYaw)*Math.cos(s.cameraPitch)*d);
     v3.set(0,targetY,0);camera.lookAt(v3);
     camera.updateMatrixWorld();
+    if(s.cockpit&&VH.HomuraInterior)VH.HomuraInterior.cockpitCamera(camera,s);
     const prevMainTier=s.model?.detailTier,prevMainMeshes=s.model?.activeMeshes;
     VH.DistanceDetail.updateAll(vehicles,camera);
     if(s.model&&(s.model.detailTier!==prevMainTier||s.model.activeMeshes!==prevMainMeshes)) {
       document.getElementById('partCount').textContent=s.model.activeMeshes+' MESHES';
-      document.getElementById('stageLod').textContent='VOXEL '+VH.CONFIG.carGfx.voxelSizes[s.lod].toFixed(2)+' m · '+VH.DistanceDetail.tierCode(s.model);
+      document.getElementById('stageLod').textContent='VOXEL '+VH.CONFIG.carGfx.voxelSizes[s.lod].toFixed(2)+' m · '+VH.DistanceDetail.tierCode(s.model)+(s.model.homuraInterior?' · '+VH.HomuraInteriorLOD.tierCode(s.model):'');
     }
     updateModel(dt);
     keyLight.intensity=VH.Math.damp(keyLight.intensity,s.night?.8:4.3,4,dt);
@@ -6709,7 +8063,7 @@ VH.UI=(()=>{
   function bindButtons() {
     $('prev').onclick=()=>selectRelative(-1);$('next').onclick=()=>selectRelative(1);
     $('lights').onclick=()=>toggle('lights','lights');
-    $('doors').onclick=()=>toggle('doors','doors');
+    $('doors').onclick=()=>{toggle('doors','doors');if(VH.HomuraInterior)VH.HomuraInterior.syncDoorsToggle();};
     $('rotate').onclick=()=>toggle('autoRotate','rotate');
     $('studio').onclick=()=>toggle('night','studio');
     $('photo').onclick=photo;
@@ -6809,6 +8163,7 @@ VH.UI=(()=>{
       if(['ArrowLeft','ArrowRight','F3',' '].includes(e.key))e.preventDefault();
       if(e.repeat)return;
       const key=e.key.toLowerCase();
+      if(VH.HomuraInterior&&VH.HomuraInterior.onKey(key))return; // HOMURA RT-A: C cockpit, D / A doors, H hazard
       if(key==='arrowleft')selectRelative(-1);
       if(key==='arrowright')selectRelative(1);
       if(key==='l')$('lights').click();
@@ -6850,6 +8205,7 @@ VH.UI=(()=>{
     $('lod').value=s.lod;$('finish').value=s.finish;$('quality').value=VH.CONFIG.carGfx.pixelRatio;
     $('lights').classList.toggle('on',s.lights);
     bindButtons();bindCamera();bindKeys();
+    if(VH.HomuraInterior)VH.HomuraInterior.bindUI();
   }
   function update() {
     $('fps').textContent='THREE.JS / '+Math.round(s.fps)+' FPS';
@@ -6867,6 +8223,7 @@ VH.UI=(()=>{
         'Distance detail: '+VH.DistanceDetail.tierCode(s.model)+' ('+VH.DistanceDetail.tierLabel(s.model)+') @ '+(s.model?.cameraDistance||0).toFixed(2)+' m / '+(s.model?.activeMeshes||0)+' meshes',
         'Vehicle: '+VH.Cars[s.selected].id,
         'Door animation: '+s.doorOpen.toFixed(2),
+        ...(s.model?.homuraInterior?['HOMURA interior: '+VH.HomuraInteriorLOD.tierCode(s.model)+' / '+s.model.homuraInterior.activeMeshes+' meshes / '+Math.round(s.model.homuraInterior.activeTriangles||0).toLocaleString()+' tris / doors R '+s.model.homuraInterior.doorOpen[0].toFixed(2)+' L '+s.model.homuraInterior.doorOpen[1].toFixed(2)+(s.cockpit?' / COCKPIT':'')]:[]),
         'Lamps: '+(s.model?.lightSystem?.kind||'none')+' / '+(s.model?.lightSystem?.phase||0).toFixed(3),
         'Offline assets: embedded only'
       ].join('\n');
@@ -6906,6 +8263,6 @@ VH.Game=(()=>{
 })();
 VH.Game.start();
 </script>
-<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a64108f11860d5be',t:'MTc5NjI4NDc5Nw=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a64108f11860d5be',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
-</body>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"1954b47c125f43f8b4338b3c4f804e4f","spa":2}' crossorigin="anonymous"></script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a6424b4a9de64789',t:'MTc5NjI5ODAwMQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a6424b4a9de64789',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
 </html>

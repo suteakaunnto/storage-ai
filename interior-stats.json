@@ -1,0 +1,142 @@
+{
+ "0.05": {
+  "ms": 2983,
+  "audit": true,
+  "auditFail": [],
+  "stats": {
+   "voxels": 337071,
+   "perSize": {
+    "2.0 cm": 31949,
+    "1.0 cm": 301017,
+    "0.8 cm": 4105
+   },
+   "quads": 31541,
+   "triangles": 63082,
+   "meshes": 101,
+   "grids": 36,
+   "clipRemoved": {
+    "cabin tub": 1844,
+    "scuff plates": 0,
+    "dashboard": 33384,
+    "centre stack controls": 0,
+    "seat RECARO driver": 0,
+    "seat RECARO passenger": 0,
+    "centre console": 0,
+    "console switches": 0,
+    "shifter": 0,
+    "handbrake": 0,
+    "pedal box": 0,
+    "door card driver": 6325,
+    "door card driver fittings": 0,
+    "door card driver switches": 0,
+    "door card passenger": 6325,
+    "door card passenger fittings": 0,
+    "door card passenger switches": 0,
+    "headliner": 1965,
+    "pillar trims": 206,
+    "roof accessories": 48,
+    "dome lamp": 0,
+    "seatbelts": 0,
+    "belt hardware": 0,
+    "rear storage": 3606,
+    "storage lids": 304,
+    "rear speakers": 0
+   },
+   "timings": {
+    "tub": 51,
+    "dash": 268,
+    "stack": 5,
+    "meters": 25,
+    "steering": 10,
+    "seats": 108,
+    "console": 34,
+    "pedals": 16,
+    "doorCards": 99,
+    "roof": 61,
+    "belts": 20,
+    "rear": 69,
+    "clip": 27,
+    "mesh": 239
+   },
+   "floorY": 0.35000000000000003,
+   "doorInner": 0.7999999999999999,
+   "buildMs": 1034
+  },
+  "steeringIsGroup": "steering wheel",
+  "trianglesByLayer": [
+   2675.3333333333335,
+   6960,
+   53448
+  ]
+ },
+ "0.1": {
+  "ms": 2653,
+  "audit": true,
+  "auditFail": [],
+  "stats": {
+   "voxels": 313635,
+   "perSize": {
+    "2.0 cm": 30080,
+    "1.0 cm": 279450,
+    "0.8 cm": 4105
+   },
+   "quads": 30280,
+   "triangles": 60560,
+   "meshes": 100,
+   "grids": 36,
+   "clipRemoved": {
+    "cabin tub": 2716,
+    "scuff plates": 1568,
+    "dashboard": 45913,
+    "centre stack controls": 0,
+    "seat RECARO driver": 0,
+    "seat RECARO passenger": 0,
+    "centre console": 0,
+    "console switches": 0,
+    "shifter": 0,
+    "handbrake": 0,
+    "pedal box": 9,
+    "door card driver": 4631,
+    "door card driver fittings": 0,
+    "door card driver switches": 0,
+    "door card passenger": 4631,
+    "door card passenger fittings": 0,
+    "door card passenger switches": 0,
+    "headliner": 570,
+    "pillar trims": 536,
+    "roof accessories": 0,
+    "dome lamp": 0,
+    "seatbelts": 0,
+    "belt hardware": 0,
+    "rear storage": 2508,
+    "storage lids": 240,
+    "rear speakers": 1408
+   },
+   "timings": {
+    "tub": 56,
+    "dash": 250,
+    "stack": 3,
+    "meters": 16,
+    "steering": 8,
+    "seats": 73,
+    "console": 31,
+    "pedals": 16,
+    "doorCards": 69,
+    "roof": 49,
+    "belts": 18,
+    "rear": 72,
+    "clip": 30,
+    "mesh": 210
+   },
+   "floorY": 0.4,
+   "doorInner": 0.7500000000000001,
+   "buildMs": 901
+  },
+  "steeringIsGroup": "steering wheel",
+  "trianglesByLayer": [
+   2819.3333333333335,
+   6338,
+   51404
+  ]
+ }
+}

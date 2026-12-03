@@ -1,0 +1,161 @@
+{
+ "initialCar": {
+  "id": "kaze",
+  "barHidden": true
+ },
+ "homura": {
+  "id": "homura",
+  "has": true,
+  "barHidden": false,
+  "meshes": 101,
+  "tier": "INT_NEAR",
+  "steering": "steering wheel",
+  "title": "VOXEL FESTIVAL JAPAN · AUTOMOTIVE ATELIER v0.3"
+ },
+ "driverOnly": {
+  "r": 1.02,
+  "l": 0,
+  "btnD": true,
+  "btnA": false
+ },
+ "both": {
+  "r": 1.02,
+  "l": -1.02,
+  "warnLamp": [
+   1,
+   1
+  ]
+ },
+ "passengerOnly": {
+  "r": 0,
+  "l": -1.02
+ },
+ "sharedO_open": {
+  "doors": true,
+  "r": 1.02,
+  "l": -1.02,
+  "targets": [
+   null,
+   null
+  ]
+ },
+ "sharedButton_close": {
+  "doors": false,
+  "r": 0,
+  "l": 0
+ },
+ "hazard": {
+  "on": true,
+  "btn": true
+ },
+ "cockpit": {
+  "active": true,
+  "fov": 58,
+  "e8": 0,
+  "eyeLocal": [
+   0.375,
+   0.96,
+   0.335
+  ],
+  "tier": "INT_NEAR"
+ },
+ "cockpitExit": {
+  "active": false,
+  "fov": 36,
+  "e8": 0.2
+ },
+ "cockpitRestore": true,
+ "lod": [
+  {
+   "dist": 6,
+   "ext": "NEAR",
+   "int": "INT_NEAR",
+   "meshes": 101,
+   "tris": 63084,
+   "visible": true
+  },
+  {
+   "dist": 10,
+   "ext": "NEAR",
+   "int": "INT_MID",
+   "meshes": 70,
+   "tris": 60408,
+   "visible": true
+  },
+  {
+   "dist": 12,
+   "ext": "MID",
+   "int": "INT_MID",
+   "meshes": 70,
+   "tris": 60408,
+   "visible": true
+  },
+  {
+   "dist": 15,
+   "ext": "MID",
+   "int": "INT_FAR",
+   "meshes": 26,
+   "tris": 53448,
+   "visible": true
+  },
+  {
+   "dist": 18,
+   "ext": "FAR",
+   "int": "INT_FAR",
+   "meshes": 26,
+   "tris": 53448,
+   "visible": true
+  },
+  {
+   "dist": 24,
+   "ext": "FAR",
+   "int": "INT_HIDDEN",
+   "meshes": 0,
+   "tris": 0,
+   "visible": false
+  },
+  {
+   "dist": 6,
+   "ext": "NEAR",
+   "int": "INT_NEAR",
+   "meshes": 101,
+   "tris": 63084,
+   "visible": true
+  }
+ ],
+ "rebuild": {
+  "oldDisposed": true,
+  "newHas": true,
+  "voxel": 0.1
+ },
+ "lod2": {
+  "has": false,
+  "barHidden": true
+ },
+ "switchAway": {
+  "oldDisposed": true,
+  "car": "kaze",
+  "cockpit": false,
+  "barHidden": true,
+  "fov": 36,
+  "interiorVisible": true
+ },
+ "keysIgnoredOnOtherCar": {
+  "cockpit": false,
+  "r": 0
+ },
+ "save": [
+  "version",
+  "modelRevision",
+  "selected",
+  "paint",
+  "finish",
+  "wheelColor",
+  "lights",
+  "lod",
+  "wheelDesign",
+  "quality"
+ ],
+ "errors": [],
+ "externalRequests": []
+}

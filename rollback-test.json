@@ -1,0 +1,58 @@
+{
+ "homuraExteriorOnly": [
+  {
+   "size": 0.05,
+   "backup": {
+    "hash": "7ec6d219a34d1830",
+    "meshes": 167,
+    "homura": false,
+    "doors": 2
+   },
+   "flagOn": {
+    "hash": "7ec6d219a34d1830",
+    "meshes": 167,
+    "homura": true,
+    "doors": 2
+   },
+   "exteriorIdentical": true
+  },
+  {
+   "size": 0.1,
+   "backup": {
+    "hash": "b1f6eabd115df745",
+    "meshes": 163,
+    "homura": false,
+    "doors": 2
+   },
+   "flagOn": {
+    "hash": "b1f6eabd115df745",
+    "meshes": 163,
+    "homura": true,
+    "doors": 2
+   },
+   "exteriorIdentical": true
+  }
+ ]
+}
+{
+ "cars": 24,
+ "sizes": [
+  0.05,
+  0.1
+ ],
+ "res": {
+  "A_flagOn": {
+   "pass": 48,
+   "total": 48
+  },
+  "B_query0": {
+   "pass": 48,
+   "total": 48
+  },
+  "C_flagFalse": {
+   "pass": 48,
+   "total": 48
+  }
+ },
+ "fail": 0
+}
