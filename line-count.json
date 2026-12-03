@@ -1,0 +1,25 @@
+{
+  "authored_lines": 2372,
+  "target_lines": 40000,
+  "vendor_excluded": true,
+  "files": {
+    "src/css/00_showroom.css": 208,
+    "src/js/000_core.js": 70,
+    "src/js/100_car_data.js": 93,
+    "src/js/105_cabins.js": 90,
+    "src/js/106_surface.js": 197,
+    "src/js/107_lamp_spec.js": 36,
+    "src/js/110_voxelize.js": 274,
+    "src/js/115_interiors.js": 74,
+    "src/js/120_parts_materials.js": 386,
+    "src/js/125_headlights.js": 131,
+    "src/js/130_wheels.js": 85,
+    "src/js/140_distance_detail.js": 159,
+    "src/js/190_scene.js": 214,
+    "src/js/500_ui.js": 248,
+    "src/js/900_main.js": 29,
+    "src/template.html": 78
+  },
+  "phase": "P1 preview, incomplete",
+  "bytes": 915834
+}
