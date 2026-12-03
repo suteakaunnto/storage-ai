@@ -1,136 +1,111 @@
-# HOMURA RT-A — Spirit R Type A voxel interior · QA & release report
+# HOMURA RT-A 内装 v2 最終微調整 — QA 記録
 
-Scope: `HOMURA RT-A` (`id: 'homura'`, `type: 'rotaryCoupe'`) only. Modelled on the 2002 Mazda RX-7 FD3S Spirit R **Type A**
-(2-seat, 5MT, RHD). Original AKATSUKI styling, no real-world logos, no runtime external assets.
+対象は `release/voxel-horizon.html` です（1,008,396 B、md5 `8584b1fc4ee5c17e74fd3a9da8f8b176`）。
+画像はすべて実際のゲーム（Chromium headless、`tools/homura/qa-render-v2.cjs`）からの撮影です。
 
-## 1. Change list
+## 1. 変更ファイル（v1 バックアップとの差分）
 
-| File | Status | What changed |
-|---|---|---|
-| `src/js/116_homura_interior_materials.js` | NEW | 24 interior materials (vertex-colour palettes, PBR values, emissive channels), `VH.HomuraVoxel` SDF shapes, multi-resolution `Grid` (clip / mirror / paint / cut), greedy mesher → one merged geometry per (parent, LOD layer, part, material). |
-| `src/js/117_homura_interior.js` | NEW | `ENABLE_HOMURA_INTERIOR` kill-switch + `VH.HomuraInterior`: builder (tub, dash, cluster, steering, console, seats, door cards, roof, belts, pedals, rear), live update (independent L/R doors, gauges, lamps, hazard), driver-seat camera, HOMURA control bar logic. |
-| `src/js/118_homura_interior_lod.js` | NEW | `VH.HomuraInteriorLOD`: independent 4-tier interior LOD with hysteresis + full `dispose()`. |
-| `src/js/115_interiors.js` | +11 / −1 | Wiper code extracted to `wipers()` (byte-identical output); HOMURA branch at the top of `build()` when `HomuraInterior.handles()` is true. |
-| `src/js/140_distance_detail.js` | +12 / −5 | Default `interior.visible` rule skipped for HOMURA (owned by interior LOD); interior meshes excluded from exterior tier pass; `HomuraInteriorLOD.update()` called beside the exterior tier. Exterior thresholds/tier rules unchanged. |
-| `src/js/190_scene.js` | +7 / −3 | Calls `HomuraInterior.update()` after the stock door damping; cockpit camera after the orbit camera; centred frustum (`elements[8]=0`) only while in cockpit; interior LOD code in the stage label; dispose + cockpit exit on rebuild / car switch. |
-| `src/js/500_ui.js` | +4 / −1 | `C` cockpit · `D` driver door · `A` passenger door · `H` hazard · `Esc` leave cockpit (HOMURA only, otherwise falls through); shared `O`/door button re-syncs both doors; `bindUI()`; F3 debug line. Save format untouched. |
-| `src/template.html` | +1 | `#homuraBar` (hidden unless HOMURA interior is active): 運転席視点 / 運転席ドア / 助手席ドア / ハザード. Title unchanged. |
-| `src/css/00_showroom.css` | +12 | `.homura-bar` styles incl. the 4 existing responsive breakpoints. |
-| `tools/homura/*` | NEW | Headless loader, stats, rollback proof, runtime test, QA renderer, summary-sheet composer. |
-| `references/homura-interior/ACQUISITION.md` | NEW | Reference acquisition table. |
-
-Backup of every pre-interior file: `backup/homura-interior-before/` (src, tools, vendor, release html + zip).
-
-## 2. Rollback
-
-* `ENABLE_HOMURA_INTERIOR = false` in `117_homura_interior.js`, **or** open the page with `?homuraInterior=0`.
-* Proof (`rollback-test.json`, `tools/homura/rollback-test.cjs`): every mesh of every car (geometry buffers, world matrices,
-  material parameters, names, visibility) hashed at voxel 0.05 and 0.10 and compared with the backup sources:
-  * flag ON — 23 other cars: **46/46 identical**; HOMURA differs only by the interior.
-  * flag ON — HOMURA exterior only (interior group + door-card groups excluded): **identical at 0.05 and 0.10**.
-  * `?homuraInterior=0`: **48/48 identical** (all 24 cars incl. HOMURA). `ENABLE_HOMURA_INTERIOR=false`: **48/48 identical**.
-* Render 19 (`19_interior_disabled.png`) shows the stock cabin with `?homuraInterior=0`.
-
-## 3. Voxel budget (headless, `interior-stats.json`)
-
-| Exterior voxel | Interior voxels | 2 cm | 1 cm | 0.8 cm | Triangles | Meshes (browser) | Interior build (headless Node, 2 vCPU) |
-|---|---|---|---|---|---|---|---|
-| 0.05 m | 337,071 | 31,949 | 301,017 | 4,105 | 63,082 | 101 | 1.1–1.2 s (dash 0.31 s, mesh 0.28 s) |
-| 0.10 m | 313,635 | 30,080 | 279,450 | 4,105 | 60,560 | 100 | 0.84–0.86 s |
-
-Interior is not built at voxel 0.2 / 0.4 (same rule as the stock cabin: interior only below 0.2).
-0.8 cm is used only for the meter cluster, needles and hazard cap. Interior voxels never mix with the 5 cm exterior grid.
-
-`clipRemoved.dashboard` (33,384 @0.05 / 45,913 @0.10) was investigated: every removed voxel lies in the hidden forward
-part of the dash buried in the cowl/firewall (z −0.635…−0.525). At 0.10 the coarser cowl cells additionally trim a
-6 cm strip under the windscreen base (y 0.80–0.90, z −0.515…−0.455) that is covered by the exterior cowl voxels — intended
-anti-penetration trimming; the visible dash surface is intact (renders 04 / 16).
-
-## 4. Interior LOD (independent of the exterior LOD)
-
-| Tier | Enter ≥ / leave < (m) | Content | Meshes / triangles @0.05 |
-|---|---|---|---|
-| INT_NEAR | — / 9.0 | everything | 101 / 63,084 |
-| INT_MID | 9.6 / 12.9 | main assemblies (fine controls, numerals, needles, switches hidden) | 70 / 60,408 |
-| INT_FAR | 13.8 / 17.8 | primary forms (tub, dash, seats, door cards, roof, rear) | 26 / 53,448 |
-| INT_HIDDEN | 19.0 / — | nothing | 0 / 0 |
-
-Forced to INT_NEAR in cockpit view. Shadows from interior meshes only at INT_NEAR. Exterior tier thresholds untouched;
-voxels are never enlarged with distance. Verified in the browser (`runtime-test.json`: 6 m NEAR, 10 m MID, 15 m FAR, 24 m HIDDEN, back to NEAR).
-
-## 5. Verification results (final build)
-
-All runs below are on the final `release/voxel-horizon.html` (1,000,984 B).
-
-| Check | Result |
+| ファイル | 内容 |
 |---|---|
-| `tools/check.py` | Runtime external URLs NONE · JS syntax PASS · 2 script blocks · Three.js + MIT PASS |
-| `tools/browser-test.cjs` | exit 0 · page errors [] · external requests [] |
-| `tools/quality-regression.cjs` | exit 0 · `interior true` for 24/24 cars (HOMURA: interiorAudit pass, sync/beam true) |
-| `tools/catalogue-test.cjs` | exit 0 (24 cars × 4 LODs) |
-| `tools/homura/rollback-test.cjs` | fail 0 (see §2) |
-| `tools/homura/runtime-test.cjs` → `runtime-test.json` | bar shown only for HOMURA · `D` opens only driver door (R 1.02 / L 0) · `A` adds passenger · `D` again closes driver only · shared `O` opens both and resets per-door targets · shared button closes both (0 / 0) · hazard on/off · cockpit eye at (0.375, 0.96, 0.335) local, fov 58, frustum offset 0 → restored to fov 36 / offset 0.2 on `Esc` · interior LOD NEAR→MID→FAR→HIDDEN→NEAR by distance · LOD rebuild disposes old interior · voxel 0.2 → no interior, bar hidden · switching car while in cockpit exits cockpit immediately, keys ignored on other cars · save keys unchanged (`version, modelRevision, selected, paint, finish, wheelColor, lights, lod, wheelDesign, quality`) · errors [] · external requests [] |
-| `tools/homura/qa-render.cjs` | 30 renders, page errors [] (both pages) |
-| Headless audit (`interior-stats.json`) | `interiorAudit.passed = true` at 0.05 and 0.10 (seat roof ≥ 0.065, side ≥ 0.04, rear ≥ 0.025) |
+| `src/js/117_homura_interior.js` | ステッチ刷新、サンバイザー修正、ヘッドライナーの段差すき間修正、メーターのデータ契約（+135 / −13 行） |
+| `src/js/116_homura_interior_materials.js` | Grid に補助メソッド `at()` を追加（+2 行。最終的に未使用、無害） |
+| `tools/homura/qa-render-v2.cjs` | 新規。v2 の 17 枚撮影 |
+| `tools/homura/qa-sheet.py` | 出力先を `QA_DIR` 環境変数で指定できるように変更 |
 
-## 6. QA renders (`qa/homura-interior/`, summary: `00_summary_sheet.png`, per-shot stats: `qa-render-log.json`)
+外装、共通パイプライン（110 / 120 など）、他 23 台、UI、セーブには一切触れていません。
 
-| # | File(s) | What to look at |
+## 2. ステッチ（`00_stitch_before_after.png`）
+
+- **変更前:** リム本体（1 cm グリッド）に赤い 1 cm ボクセルを交互に置いていました。リムやスポーク付け根で大きな赤いブロックの列に見えていました。
+- **変更後:**
+  - リム本体からステッチ色を削除しました。リムの形状と太さは不変で、1 cm ボクセル数は変化していません。
+  - 新たに **0.2 cm ボクセル**のステッチ専用グリッドを追加しました。
+    - 1 本の糸 = 長さ 4 mm の 0.2 cm ボクセルの棒です。棒ごとに、グリッドを糸の方向へ回転させています。そのため斜めの糸でも階段状にならず、まっすぐな糸になります。
+    - 配置: 運転者側のレザー面の上、半径 115 mm に、暗い縫い目線（0.8 mm の溝色）を挟んで左右に V 字（野球ボール縫い）の糸を並べました（ピッチ 6.5 mm）。
+    - 陰影: 糸の溝側の半分を一段暗い赤にしています（溝に沈み込む表現）。
+  - 親は `steer` で、ハンドルの回転に追従します。レザー面だけに置き、スポーク部には置きません。
+  - **NEAR レイヤ専用**です。INT_MID（10 m 以遠）では消えます。
+- **負荷:**
+  - 0.2 cm ボクセル 782 個。
+  - INT_NEAR の三角形 +5,248（63,084 → 68,332、+8.3%）。
+  - メッシュ +1（101 → 102）。
+  - ステアリングの生成時間は 11〜17 ms。
+
+## 3. ヘッドライナー／サンバイザー
+
+- **サンバイザー（修正）:** v1 ではバイザーがヘッドライナーの体積の中に埋まり、ほぼ見えていませんでした（v1 の `14_headliner_mirror.png` 参照）。
+  - ヘッドライナーの実際の下面を走査し、その直下に配置し直しました。
+  - 左右独立で、収納（折り畳み）位置です。
+  - 厚さ 2 cm のパッド形状で、縁は一段暗い色です。
+  - ヒンジロッド、外側ピボット、内側クリップを付けました。
+  - サイズは 27 × 12.5 cm で、v1 の 30 × 12 cm より小さくしています。キーの追加はありません。
+- **ヘッドライナー（修正）:** 天井の 5 cm 外装ボクセルの段差（1.25 ⇄ 1.30 m）の境目で、ライナーのセルが外装との重なり除去で消えていました。後方寄りに細いすき間（屋根の金属が見える）がありました。
+  - 各セルの基準を「足元範囲で最も低い天井」に変えました。
+  - 段差の高い側は車内側へ下に延ばし、段差をふさいでいます。
+  - 検証: 天井範囲 x −0.5〜0.5（1 cm 間隔）、z 0.06〜0.60（2 cm 間隔）の上向きレイで、内装以外への初回ヒットは 58 → 28 → **0** になりました。
+  - 色、発光、フロントガラスや A ピラーとのつなぎ目は変更していません。屋根は金属のままで、透明化はしていません。
+
+## 4. 微調整チェック（変更なし）
+
+撮影で確認した範囲では、修正が必要な問題はありませんでした。
+
+| 項目 | 撮影 | 結果 |
 |---|---|---|
-| 1 | `01_driver_door_open.png` | right (+X) driver door fully open, card inside, flush outer handle intact |
-| 2 | `02_passenger_door_open.png` | left (−X) passenger door fully open |
-| 3 | `03_doors_a_closed` … `e_reclosed`, `f_independent` | closed → slight → half → full → re-closed; driver full + passenger 0.35 |
-| 4 | `04_dashboard.png` | wraparound dash, binnacle, centre stack, glovebox, passenger footrest |
-| 5 | `05_meter_closeup.png` | 5 recessed white dials, chrome rings, red needles, tach 8–9 red zone |
-| 6 | `06_steering_closeup.png` | 3-spoke wheel, horn pad without logo, column + stalks |
-| 7–9 | `07_recaro_front`, `08_seat_side`, `09_seat_back` | bolsters, harness holes, carbon-kevlar shell, belts |
-| 10–11 | `10_center_console`, `11_shifter_handbrake` | hazard, 3 climate dials, audio, red-stitched boot / knob / handbrake |
-| 12 | `12_pedals_footwell.png` | RHD clutch / brake / accelerator, dead pedal |
-| 13 | `13_door_card_driver`, `13_door_card_passenger` | individual cards: driver AC vent + switches + red lock tab; passenger grab handle |
-| 14 | `14_headliner_mirror.png` | headliner, header rail, rear-view mirror, pillar trims |
-| 15 | `15_rear_storage.png` | lidded bins, partition, no rear seats |
-| 16 | `16_driver_view.png` | real cockpit toggle (button click), not a test camera |
-| 17 | `17_through_window_driver`, `17_through_windscreen`, `17_through_rear_glass` | interior seen through glazing |
-| 18 | `18_lod_a_near` … `d_hidden` | interior tier at 6 / 11.5 / 16 / 22 m |
-| 19 | `19_interior_disabled.png` | `?homuraInterior=0` → stock cabin |
+| ダッシュ | 04 | 問題なし |
+| メーター | 05 | 白文字盤・赤針・金属リング、過発光なし |
+| コンソール | 06 | ネオン的な金属なし |
+| ドアカード | 08 / 09 | 開いた状態のみ撮影。全閉→全開は runtime-test の数値で確認（r / l = 1.02 rad） |
+| RHD ペダル順 | 14 | 左からクラッチ・ブレーキ・アクセル |
 
-Renders 1–15 use a test-only camera pose injected through the cockpit pathway (QA script only, not shipped).
-Renders are SwiftShader (software GL) captures at 1280×800.
+## 5. 窓／メーターの設計
 
-## 7. Sec 24 checklist
+`DESIGN-NOTES.md` を参照してください。
+- 窓の個別透過は未実装です（共通ガラスマテリアル 1 個のため）。撮影 16・17 は現行の共通ガラス（opacity .72）です。
+- メーターは `setTelemetry` によるデータ契約だけを実装しました。疑似エンジンデータはありません。
 
-| Item | Status |
-|---|---|
-| References downloaded, verified, viewed, table | ✅ `references/homura-interior/ACQUISITION.md` (ref13 direct GET 403 recorded) |
-| Exterior 100% preserved (incl. flush handles, exterior LOD) | ✅ hash-identical at 0.05 / 0.10 |
-| Other 23 cars, save, selection, common UI, title untouched | ✅ hash-identical / save keys identical / title verified in browser |
-| 2-seater, Type A RECARO red buckets, no rear seats | ✅ |
-| Driver right / passenger left; passenger seat mirrored | ✅ (`Grid.mirrorFrom`, renders 07–09) |
-| Voxel sizes 2 cm / 1 cm / 0.8 cm sparingly; not mixed with 5 cm | ✅ |
-| No real logos, no neon | ✅ (bright console strips replaced by satin; glow only on real lamps/dials) |
-| Steering connected to `model.steering` | ✅ `steering wheel` group |
-| Gauges driven only by real state | ✅ speedo from wheel-spin preview; tach/boost/temp/fuel rest at 0 (no engine data exists) |
-| Independent L/R doors, no lag / gap / protrusion | ✅ cards are children of the door groups (zero lag); visual check renders 01–03, 13 |
-| Glazing transparency sort intact | ✅ interior materials opaque; glass unchanged |
-| Driver-seat camera toggles with orbit | ✅ `C` / button / `Esc` |
-| 4-tier interior LOD, exterior LOD unchanged, voxels not enlarged | ✅ |
-| Geometry merged per material, full dispose on rebuild | ✅ `HomuraInteriorLOD.dispose` (99 geometries, 23 materials, 1 texture @0.05) |
-| Kill-switch + query rollback | ✅ |
-| Backup, staged saves, release html + zip | ✅ |
+## 6. LOD と負荷（runtime-test 実測）
 
-## 8. Unresolved / known limitations (honest list)
+| 距離 | 外装 | 内装 | メッシュ | 三角形 |
+|---|---|---|---|---|
+| 6 m | NEAR | INT_NEAR | 102 | 68,332 |
+| 10 / 12 m | NEAR / MID | INT_MID | 69 | 60,716 |
+| 15 / 18 m | MID / FAR | INT_FAR | 26 | 53,788 |
+| 24 m | FAR | HIDDEN | 0 | 0 |
 
-1. **Window glass vs headliner**: the preserved exterior voxelises most of the greenhouse as glass; the headliner is
-   therefore only built under the opaque roof (z 0.0–0.6). From inside, looking up toward the windscreen header shows the
-   glass, not trim. Changing this would require touching the exterior (forbidden).
-2. **Sun visors** are folded flush to the headliner and read only weakly in render 14.
-3. **Steering stitching** at 1 cm reads as discrete red blocks rather than a fine seam (0.8 cm reserved for gauges per budget).
-4. **Gauge values**: no RPM / boost / temperature / fuel simulation exists in the showroom, so those needles rest at 0;
-   speedometer only moves while the wheel-spin preview runs. Dial numerals are generic (no unverifiable markings asserted).
-5. **Interior LOD gains** are mostly in draw calls (101 → 70 → 26 meshes); triangles drop modestly (63 k → 60 k → 53 k)
-   because the large primary forms (seats, tub, dash) live in the FAR layer by design.
-6. **Headliner fill**: the headliner uses a constant low emissive "cabin bounce" term because the downward-facing
-   fabric otherwise receives no light from the studio rig.
-7. **Visual QA** was performed on SwiftShader captures; GPU rendering on real hardware was not available here.
-8. Door-card fit was checked visually at closed / 0.15 / 0.5 / 1.0 / re-closed and in the browser runtime test; there is
-   no automated per-frame gap metric for the door cards.
+- v1 からの差分:
+  - INT_NEAR +5,248（ステッチ）。
+  - INT_MID +308、INT_FAR +340（バイザーとライナー段差の埋め）。
+- 遠距離でのボクセル拡大はありません。
+
+## 7. テスト結果（すべて exit 0）
+
+- `build.py` / `check.py`: PASS（外部 URL なし）。
+- `browser-test`: ERRORS []、externalRequests []。
+- `quality-regression`: 24/24 interior true。
+- `catalogue-test`: 24 台。
+- `rollback-test`: fail 0。
+  - 外装ハッシュは v1 と同一（0.05 `7ec6d219a34d1830`、0.1 `b1f6eabd115df745`）。
+  - flag false / `?homuraInterior=0` はそれぞれ 48/48。
+- `runtime-test`: errors []。
+  - ドア（D / A / O / ボタン）、ハザード、コックピットの出入り（fov 58 → 36）、LOD 7 段階、ボクセル 0.1 再構築、LOD 2、他車への切替、他車でのキー無効、セーブキー一覧。
+- メーターのデータ契約（node）:
+  - 待機時は全針 0 / `none`。
+  - スピン中は speed のみ 0.014（= 2.5 km/h、v1 と同じ）。
+  - telemetry 指定時は各針が独立して動きます（boost は null → 0）。
+  - clear 後は全針 0。
+- 内装統計: `interior-stats.json`。
+- ログ: `rollback-test.log`、`runtime-test.log`、`qa-render-log.json`。
+
+## 8. 削除とバックアップ
+
+`deleted-files.txt` を参照してください。
+- 新バックアップは `backup/homura-interior-v2` です。
+  - MANIFEST 46 件、検証 OK。
+  - 復元ビルドの md5 はリリースと一致。
+- 保持しているバックアップ: `homura-interior-before`、`homura-interior-v1`、`homura-interior-v2`。
+
+## 9. 残課題
+
+- ヘッドライナー後方の段差面が、浅い角度から細い灰色の線として見えます（12 番）。すき間ではなくライナー自体の段差面です（レイ検査ですき間 0）。
+- 窓の個別透過とメーターの実データ接続は、将来の作業です（設計のみ）。
+- `116` に追加した `at()` は最終的に未使用です。テスト済みのビルドを変えないため残しています。

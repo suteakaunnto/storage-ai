@@ -1,0 +1,11 @@
+# v2 deletions (name / size / reason) — recorded before deletion
+backup/homura-interior-v2-stage1/116_homura_interior_materials.js  20243 B  exact duplicate (cmp) of backup/homura-interior-v2/src/js/ (verified restore build md5 8584b1fc4ee5c17e74fd3a9da8f8b176)
+backup/homura-interior-v2-stage1/117_homura_interior.js            63464 B  exact duplicate (cmp) of backup/homura-interior-v2/src/js/
+backup/homura-interior-v2-stage1/MANIFEST.sha256                     188 B  manifest of the duplicate checkpoint above
+showroom-check.png                                                184526 B  test artefact written by tools/browser-test.cjs line 13 on every run (not source / not production data); it reappears whenever browser-test runs
+/tmp/restore  (2.5 MB, outside workspace)   temporary restore-test build of backup/homura-interior-v1 (md5 matched)
+/tmp/restore0 (2.2 MB, outside workspace)   temporary restore-test build of backup/homura-interior-before (md5 matched)
+/tmp/restore2 (outside workspace)           temporary restore-test build of backup/homura-interior-v2 (md5 matched)
+# Kept: backup/homura-interior-before (pre-interior baseline, rollback-test reference), backup/homura-interior-v1 (finished v1 state),
+#       backup/homura-interior-v2 (this state). They are three different states, not duplicates.
+# References: 0 exact duplicates and 0 format mismatches among 81 images -> no reference image deleted.
