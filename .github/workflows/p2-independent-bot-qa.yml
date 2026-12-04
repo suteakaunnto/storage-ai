@@ -1,42 +1,43 @@
-name: P2 Independent Browser Bot QA
-
+name: P2 Expanded Independent Browser QA
 on:
   push:
     branches:
       - p2-independent-bot-qa-20261204
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   p2-browser-bot:
+    name: Browser QA shard \${{ matrix.shard }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     steps:
       - name: Checkout exact test revision
         uses: actions/checkout@v4
         with:
           ref: p2-independent-bot-qa-20261204
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-
       - name: Install Playwright and Chromium
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
-
-      - name: Run browser bot across all 24 cars
-        run: node tests/p2-independent-bot.js
-
-      - name: Upload driving telemetry and screenshots
+      - name: Run corrected 67-pattern suite across assigned cars
+        env:
+          SHARD_INDEX: \${{ matrix.shard }}
+          SHARD_COUNT: 4
+        run: node tests/p2-independent-bot-expanded.js
+      - name: Upload shard telemetry and screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: p2-independent-bot-results
+          name: p2-expanded-results-shard-\${{ matrix.shard }}
           path: p2-bot-results/
           if-no-files-found: warn
           retention-days: 14
