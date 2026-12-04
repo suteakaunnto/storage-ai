@@ -1,5 +1,43 @@
 # Changelog
 
+## 2026-12-05 — TermuxからGitHubへのHOMURA参考資料バックアップ送信
+
+### バックアップファイル
+- ファイル：`homura-interior-references-20261202.zip`
+- 内容：HOMURA内装参考写真81枚と取得記録
+- サイズ：34,626,403 bytes（約34.63 MB）
+- GitHub保存先：`backups/2026-12-05-workspace-cleanup/homura-interior-references-20261202.zip`
+- 送信前にTermuxで `unzip -t` を実行し、`No errors detected in compressed data` を確認。
+
+### 送信手順とトラブルシューティング
+1. REDMAGIC AstraのTermuxにGitを導入し、Android共有ストレージへのアクセスを設定。
+2. `suteakaunnto/storage-ai` の `VOXEL-HORIZON-JAPAN` ブランチをclone。
+3. 対象ZIPだけを `backups/2026-12-05-workspace-cleanup/` にコピー。他のZIPやDownloadフォルダ全体は送信対象にしない。
+4. `git diff --cached --stat` で対象が34,626,403 bytesのZIP 1ファイルだけであることを確認。
+5. Gitのuser.name / user.email未設定で最初のcommitが失敗したため、`git config --global user.name "suteakaunnto"` とGitHub登録メールアドレスを設定して再実行。
+6. ローカルcommit成功：`1ec838f` — `backup: add HOMURA interior reference archive`。
+7. Fine-grained PATによるHTTPS pushは403（Permission denied）で複数回失敗。リポジトリ選択・Contents Read and write等を確認しても解決しなかった。
+8. TermuxにGitHub CLIを導入：`pkg install gh`。
+9. `gh auth login` でGitHub.com / HTTPS / Git operations認証あり / Login with a web browserを選び、ブラウザ認証を完了。
+10. `gh auth status` でアカウント `suteakaunnto`、Active account、HTTPS、`repo` scopeを確認。
+11. `gh auth setup-git` の後、`git push origin VOXEL-HORIZON-JAPAN` を実行して成功。
+
+### push成功の確認ログ
+```text
+Enumerating objects: 8, done.
+Counting objects: 100% (8/8), done.
+Writing objects: 100% (5/5), 33.02 MiB | 6.92 MiB/s, done.
+To https://github.com/suteakaunnto/storage-ai.git
+   03a6de3..1ec838f  VOXEL-HORIZON-JAPAN -> VOXEL-HORIZON-JAPAN
+```
+
+### 今後の再利用メモ
+- TermuxでHTTPS pushがPATの403で進まない場合、PATを何度も再発行する前にGitHub CLIのブラウザ認証を試す。
+- 基本手順：`pkg install gh` → `gh auth login`（GitHub.com、HTTPS、Git認証Yes、ブラウザ認証）→ `gh auth status` → `gh auth setup-git` → `git push origin VOXEL-HORIZON-JAPAN`。
+- ワンタイムコードやトークンをチャットに貼らない。ブラウザ上のGitHub認証画面に入力する。
+- commitとpushは別工程。commit成功だけではGitHubに反映されないため、push成功ログまで確認する。
+- 34.63MBのZIPはGitHub Web画面の通常アップロード上限を超えたため、TermuxのGit pushを使用した。
+
 ## 2026-12-05 — P2 品質改善・検証ビルド
 
 開発AIから共有された作業ログと完了報告を記録。以下は開発AIの報告内容であり、ChatGPTがソースや実機で独立再検証した結果ではない。
