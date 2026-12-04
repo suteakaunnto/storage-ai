@@ -18,3 +18,16 @@
 - Arena.ai向け指示にGitHubへのpush/commitを含めない。
 - P3ワールドサイズやスターター車変更など未決事項を勝手に確定しない。
 - ユーザーは日本語での平易な説明を希望。Arena向けプロンプトは依頼されたときに完成形で作成する。
+
+## GitHubバックアップ送信の既知の成功手順（2026-12-05）
+Termuxから34.63MBのZIPをGitHubへ送る際、PATを使ったHTTPS pushは403で失敗したが、GitHub CLIのブラウザ認証で成功した。
+
+再利用する基本手順:
+1. `pkg install gh`
+2. `gh auth login` → GitHub.com → HTTPS → Git operations認証Yes → Login with a web browser
+3. ブラウザでGitHub認証を完了（ワンタイムコードはチャットに貼らない）
+4. `gh auth status` でログイン状態を確認
+5. `gh auth setup-git`
+6. `git push origin VOXEL-HORIZON-JAPAN`
+
+今回の成功コミットは `1ec838f`（HOMURA参考資料ZIP）。詳細は `05_CHANGELOG.md`。ZIPの送信後README追記コミットは `939736c`、本プロジェクトログ追記コミットは別途GitHub履歴を参照。
