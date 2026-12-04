@@ -109,3 +109,21 @@
 - ヘッドライナー後方の段差面が、浅い角度から細い灰色の線として見えます（12 番）。すき間ではなくライナー自体の段差面です（レイ検査ですき間 0）。
 - 窓の個別透過とメーターの実データ接続は、将来の作業です（設計のみ）。
 - `116` に追加した `at()` は最終的に未使用です。テスト済みのビルドを変えないため残しています。
+
+---
+
+## VOXEL HORIZON JAPAN — 継続開発記録
+
+開発の全体履歴、現在の進捗、バグ修正、テスト結果、今後の予定は、専用フォルダにまとめて記録しています。
+
+**[VOXEL_HORIZON_JAPAN_PROJECT_LOG を開く](./VOXEL_HORIZON_JAPAN_PROJECT_LOG/)**
+
+- [プロジェクト概要・基本方針](./VOXEL_HORIZON_JAPAN_PROJECT_LOG/00_MASTER_CONTEXT.md)
+- [フェーズ別進捗](./VOXEL_HORIZON_JAPAN_PROJECT_LOG/01_PHASE_STATUS.md)
+- [バグ修正履歴](./VOXEL_HORIZON_JAPAN_PROJECT_LOG/02_BUGFIX_LOG.md)
+- [テスト・QA記録](./VOXEL_HORIZON_JAPAN_PROJECT_LOG/03_TEST_AND_QA_LOG.md)
+- [今後の予定・未解決事項](./VOXEL_HORIZON_JAPAN_PROJECT_LOG/04_ROADMAP_AND_OPEN_ITEMS.md)
+- [変更履歴](./VOXEL_HORIZON_JAPAN_PROJECT_LOG/05_CHANGELOG.md)
+- [新しいチャットへの引き継ぎ](./VOXEL_HORIZON_JAPAN_PROJECT_LOG/06_HANDOFF.md)
+
+このREADME本文に記載されたHOMURA RT-A内装v2のQA記録は従来どおり保持し、プロジェクト全体の継続記録は上記フォルダで管理します。
