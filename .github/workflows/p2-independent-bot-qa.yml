@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   p2-browser-bot:
-    name: Browser QA shard \${{ matrix.shard }}
+    name: Browser QA shard ${{ matrix.shard }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
@@ -30,14 +30,14 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Run corrected 67-pattern suite across assigned cars
         env:
-          SHARD_INDEX: \${{ matrix.shard }}
+          SHARD_INDEX: ${{ matrix.shard }}
           SHARD_COUNT: 4
         run: node tests/p2-independent-bot-expanded.js
       - name: Upload shard telemetry and screenshots
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: p2-expanded-results-shard-\${{ matrix.shard }}
+          name: p2-expanded-results-shard-${{ matrix.shard }}
           path: p2-bot-results/
           if-no-files-found: warn
           retention-days: 14
