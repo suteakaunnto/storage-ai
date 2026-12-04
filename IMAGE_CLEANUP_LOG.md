@@ -1,0 +1,180 @@
+# Image cleanup log — 2026-12-04
+
+- Working branch: `VOXEL-HORIZON-JAPAN-cleanup`
+- Original branch: `VOXEL-HORIZON-JAPAN` (not modified)
+- Restore point: `VOXEL-HORIZON-JAPAN-pre-cleanup-20261204`
+- Before: 166 image files, 57.38 MiB
+- Retained: 23 curated images, 10.57 MiB
+- Removed: 143 images, 46.81 MiB
+
+## Retained images
+- `00_summary_sheet.png`
+- `01-before-after-comparison.jpg`
+- `03-doors-and-mirrors-verification.jpg`
+- `04-responsive-mobile-tablet-pc.jpg`
+- `11-lod-all-stages-sheet.jpg`
+- `Screenshot_20261204-120335.png`
+- `Screenshot_20261204-121331.png`
+- `view-01-front.jpg`
+- `view-06-rear.jpg`
+- `ref01_dashboard.jpg`
+- `ref02_meter_area.jpg`
+- `ref03_center_console.jpg`
+- `ref05a_spirit_r_catalogue_pdf_page08.jpg`
+- `ref05a_spirit_r_catalogue_pdf_page10.jpg`
+- `ref05a_spirit_r_catalogue_pdf_page11.jpg`
+- `ref05b_mazda_newsroom_2002_01.jpg`
+- `ref06_pedals_footwell.jpg`
+- `ref07_rhd_cockpit.jpg`
+- `ref08_rear_cargo_2seater.jpg`
+- `ref09_shift_handbrake.jpg`
+- `ref11_rhd_door_card_04.jpg`
+- `ref12_erix7_rx7int_fd_19_SpiritRdash.jpg`
+- `ref12_erix7_rx7int_fd_20_SpiritRinstr.jpg`
+
+## Removed images
+- `01-bonnet-before-after.jpg` (836019 bytes)
+- `01_driver_door_open.png` (305231 bytes)
+- `02-bonnet-24cars-cross-sections.png` (775327 bytes)
+- `02-bonnet-transverse-cross-sections.png` (267578 bytes)
+- `02-homura-bonnet-5-cross-sections.png` (361325 bytes)
+- `02-transverse-cross-sections.png` (321495 bytes)
+- `02_passenger_door_open.png` (323664 bytes)
+- `03-hachi-front.jpg` (35209 bytes)
+- `03-homura-lod-and-mechanisms.jpg` (305107 bytes)
+- `03_doors_a_closed.png` (275705 bytes)
+- `03_doors_b_slight.png` (276320 bytes)
+- `03_doors_c_half.png` (281848 bytes)
+- `03_doors_d_full.png` (287430 bytes)
+- `03_doors_f_independent.png` (284748 bytes)
+- `04-tires-and-wheel-arches.jpg` (366371 bytes)
+- `04_dashboard.png` (260258 bytes)
+- `05_meter_closeup.png` (192759 bytes)
+- `06_steering_closeup.png` (356746 bytes)
+- `08_seat_side.png` (214996 bytes)
+- `09_seat_back.png` (204357 bytes)
+- `10_center_console.png` (263156 bytes)
+- `11_shifter_handbrake.png` (296917 bytes)
+- `12_pedals_footwell.png` (194634 bytes)
+- `13_door_card_driver.png` (208395 bytes)
+- `13_door_card_passenger.png` (152239 bytes)
+- `14_headliner_mirror.png` (123852 bytes)
+- `15_rear_storage.png` (227433 bytes)
+- `16_driver_view.png` (296005 bytes)
+- `17_through_rear_glass.png` (253216 bytes)
+- `17_through_window_driver.png` (241540 bytes)
+- `17_through_windscreen.png` (354553 bytes)
+- `18_lod_a_near.png` (259043 bytes)
+- `18_lod_b_mid.png` (148846 bytes)
+- `18_lod_c_far.png` (116530 bytes)
+- `18_lod_d_hidden.png` (91418 bytes)
+- `19_interior_disabled.png` (280715 bytes)
+- `33BYhYuYZ0X7LXePwCNfbbf2CcBY_GkempbPdFsF_PFORlIAciDCZiyQE8FS_L1JgnARWFoHsoX1QqAUtA0veXQv9twckNlh7mkTwjz9gezmyI7TPIO1u0eic86kaNUE5zfTzgybBmXfoqVXILQPD_rLiSFFESCJmi3TZ1ydDvekq3OyjCNfhNFptaeyFrW0.jpg` (87231 bytes)
+- `7NFeOC9qoAh71zdTPB3nLkO5CIffuQ-GtFUMLTPUJ01AuDD0GMgPI9VSzCKvRrCrA4EF7ju0ivH5RUDs0lCxJQi4Xz8gtRUV_fFyMQuyBkhTs6i2BmyJwovkvlFJ6K3CBmEb8P-NIESAKlCFf2WxDaJZYT6YMITFQwmhTBGb029ckxtuJeskrfcJSva0rZzZ.jpg` (44507 bytes)
+- `AbsllEV_YSibG-OZfnlGzGODVZCXv86JOJy5SGtcAb0pjG2P0ZtkJGwZFjiB_0h46-CXmbzv71W666aBUr9Xt1ZhyZ-JDL5HxG9wxZRuIKDy108kWf-Ge6FFXVqBq_CsZicnIHaBZwlX9-erDDU-sqQaSggSzjOEpDhimfMsciUuK4nwse1Nicq5IXysumf1.jpg` (153172 bytes)
+- `CaYfVPGjy-al5-oZdJA21JjDd2K5pM2zzKRnvGMRn9zmURhAiVfNRt-5Mgo-iJUn8Pvv7GOv5gpNNdvVk8m3IcXXOzf25xz7CaiuzOy1SAs5SGcEEoADn1uANZttqcamA1rOpy70qSYAMPeCJqZCOmxQOBK4DIWnEgLNXTfa7702y1yyoZY8c60pZNhNIAIg.jpg` (136711 bytes)
+- `NXFOQ6tWk7FABkJJD_StqriqaQy3KERGcTnJacXA-dAqLaMWBHbii685FnmBdKqhGJ1U3dBpIlnlyj2YKfCEEEtbyw56efEv-Pbh7VEq8XfBqu7BX-4DkHAduXFL-P7YeVQCsyfQ9POG3XQmyrtzw_ptGHRjwIR0hSsylyotCjZp6bgKOcMU6PY8KdpjwN7H.jpg` (40218 bytes)
+- `PKhb_3EESCryMA5U4bdDBs4UiqtOmxS5cLY_Yly7gXVXFj1UELZvRBOY3r1hJHnBZMAZLbaooWCeNRK6Gp5ENiRjPNVraE5cSWMzdPzQRQSy9SmdOsgQ5za5S89HBn492hDmRrFYSlLV59MpA9Y-naVZkqJ-3tCtynroNCItIg7kcix1zC7TE5fmLcZkZ4_Y.jpg` (57137 bytes)
+- `SaMg7Rr5MT6Ke8wjvEfihqLUuCpFOFqDYxLJF9c_YmeP4kRAljNB40EJPJ6Gru_iV6pPtQ4wXEJ77Wyn_EHOTjHJTiIFYgw-0PmpVU3vRMvnm_qqNDURC5kWnj-PQW8S9akWAn4WzNDx1JsHflcxCck9Sms0TXJSCMZhYgvAlTpmRgUMFZsju8bq1B3nUmLN.jpg` (194012 bytes)
+- `Screenshot_20261202-214515.png` (392432 bytes)
+- `Screenshot_20261203_230926.jpg` (713612 bytes)
+- `Screenshot_20261203_231107.jpg` (1218350 bytes)
+- `Screenshot_20261203_231349.jpg` (945646 bytes)
+- `VOXEL HORIZON JAPAN/review-01.jpg` (195520 bytes)
+- `VOXEL HORIZON JAPAN/review-02.jpg` (181079 bytes)
+- `VOXEL HORIZON JAPAN/review-03.jpg` (179550 bytes)
+- `VOXEL HORIZON JAPAN/review-04.jpg` (175012 bytes)
+- `VOXEL HORIZON JAPAN/review-05.jpg` (175766 bytes)
+- `VOXEL HORIZON JAPAN/review-06.jpg` (173630 bytes)
+- `VOXEL HORIZON JAPAN/review-07.jpg` (194568 bytes)
+- `VOXEL HORIZON JAPAN/review-08.jpg` (192735 bytes)
+- `VOXEL HORIZON JAPAN/review-09.jpg` (191655 bytes)
+- `VOXEL HORIZON JAPAN/review-10.jpg` (169466 bytes)
+- `VOXEL HORIZON JAPAN/review-11.jpg` (188722 bytes)
+- `VOXEL HORIZON JAPAN/review-12.jpg` (180953 bytes)
+- `gqeRXw4ccnO7Q0f0R45EnoSkjDtJOKWEY2HEJ9AKMcNqN7eZQN2voXPRRYt95XrUKwUEEpTG6mbYZ3ix-uxavmZ1xzexxqLs8NYGSVqSDYAhvfpaismR19CyO5llXQcgnPUa02wP2tSo7Uw7Fx33QWM3VLZvC1AcLh05YGHaXi8FrGLs3DRcE_PcEMMh6Qr_.jpg` (83489 bytes)
+- `nf1T_4I548Arx_TJfix0gLk4yRZUd0TXYky5lX0L-ikOkn7QP8X20XDRMDabSUA5UEl5ovzlkt1EW8xb4IHKTs_yyXsqNvfwJloE2KWBjv1Nevu4ANLyZoCSnQl74Y4eGzkS2dyxfCeXPYKkmI5yH3sgxUOONS9XI6dmxlCBgxfAebukl1x4_16SxSAb3xlO.jpg` (81648 bytes)
+- `ref04_door_trim.jpg` (294683 bytes)
+- `ref05a_spirit_r_catalogue_pdf_page01.jpg` (519376 bytes)
+- `ref05a_spirit_r_catalogue_pdf_page02.jpg` (1227689 bytes)
+- `ref05a_spirit_r_catalogue_pdf_page03.jpg` (1228568 bytes)
+- `ref05a_spirit_r_catalogue_pdf_page04.jpg` (1240044 bytes)
+- `ref05a_spirit_r_catalogue_pdf_page05.jpg` (1004935 bytes)
+- `ref05a_spirit_r_catalogue_pdf_page06.jpg` (962250 bytes)
+- `ref05a_spirit_r_catalogue_pdf_page07.jpg` (1069738 bytes)
+- `ref05a_spirit_r_catalogue_pdf_page09.jpg` (935682 bytes)
+- `ref05a_spirit_r_catalogue_pdf_page12.jpg` (505491 bytes)
+- `ref05c_erix7_fd02_01.jpg` (15592 bytes)
+- `ref05c_erix7_fd02_02.jpg` (15004 bytes)
+- `ref05c_erix7_fd02_03.jpg` (14805 bytes)
+- `ref05c_erix7_fd02_04.jpg` (14317 bytes)
+- `ref05c_erix7_fd02_05.jpg` (14090 bytes)
+- `ref05c_erix7_fd02_06.jpg` (15210 bytes)
+- `ref05c_erix7_fd02_07.jpg` (16927 bytes)
+- `ref05c_erix7_fd02_08.jpg` (14604 bytes)
+- `ref05c_erix7_fd02_full_01_spirit-r-a.jpg` (188632 bytes)
+- `ref05c_erix7_fd02_full_02_spirit-r-b.jpg` (199447 bytes)
+- `ref10_meter_closeup.jpg` (568014 bytes)
+- `ref11_rhd_door_card_01.jpg` (767804 bytes)
+- `ref11_rhd_door_card_02.jpg` (546629 bytes)
+- `ref11_rhd_door_card_03.jpg` (978871 bytes)
+- `ref11_rhd_door_card_05.jpg` (887254 bytes)
+- `ref11_rhd_door_card_06.jpg` (736009 bytes)
+- `ref11_rhd_door_card_07.jpg` (861398 bytes)
+- `ref11_rhd_door_card_08.jpg` (825793 bytes)
+- `ref12_erix7_rx7int_01.jpg` (52388 bytes)
+- `ref12_erix7_rx7int_02.jpg` (9122 bytes)
+- `ref12_erix7_rx7int_03.jpg` (40221 bytes)
+- `ref12_erix7_rx7int_04.jpg` (8204 bytes)
+- `ref12_erix7_rx7int_05.jpg` (34519 bytes)
+- `ref12_erix7_rx7int_06.jpg` (9708 bytes)
+- `ref12_erix7_rx7int_07.jpg` (11876 bytes)
+- `ref12_erix7_rx7int_08.jpg` (37172 bytes)
+- `ref12_erix7_rx7int_fd_15_96dash.jpg` (52877 bytes)
+- `ref12_erix7_rx7int_fd_16_01RZdash.jpg` (93690 bytes)
+- `ref12_erix7_rx7int_fd_17_2001FDBathRdash.jpg` (123206 bytes)
+- `ref12_erix7_rx7int_fd_18_2001FDBathRdetl.jpg` (95858 bytes)
+- `ref12_erix7_rx7int_fd_21_SpiritRtypCinstr.jpg` (81604 bytes)
+- `ref12_erix7_rx7int_fd_38_93fe3int.jpg` (228791 bytes)
+- `ref12_erix7_rx7int_fd_39_94fe6int.jpg` (209108 bytes)
+- `ref12_erix7_rx7int_fd_40_94FDdoor.jpg` (80820 bytes)
+- `ref12_erix7_rx7int_fd_41_01RZint.jpg` (112912 bytes)
+- `ref12_erix7_rx7int_fd_42_01RZint2.jpg` (99891 bytes)
+- `ref13_nengun_1991_brochure_01.jpg` (182717 bytes)
+- `ref13_nengun_1991_brochure_02.jpg` (295612 bytes)
+- `ref13_nengun_1991_brochure_03.jpg` (474494 bytes)
+- `ref14_carphotographers_gallery_01.jpg` (190249 bytes)
+- `ref14_carphotographers_gallery_02.jpg` (40300 bytes)
+- `ref14_carphotographers_gallery_03.jpg` (457607 bytes)
+- `ref14_carphotographers_gallery_04.jpg` (712775 bytes)
+- `ref14_carphotographers_gallery_05.jpg` (520366 bytes)
+- `ref14_carphotographers_gallery_06.jpg` (1135942 bytes)
+- `ref14_carphotographers_gallery_07.jpg` (700226 bytes)
+- `ref14_carphotographers_gallery_08.jpg` (473736 bytes)
+- `ref14_carphotographers_gallery_09.jpg` (543806 bytes)
+- `ref14_carphotographers_gallery_10.jpg` (596602 bytes)
+- `ref14_carphotographers_gallery_11.jpg` (964021 bytes)
+- `ref14_carphotographers_gallery_12.jpg` (518256 bytes)
+- `ref14_carphotographers_gallery_13.jpg` (482645 bytes)
+- `ref14_carphotographers_gallery_14.jpg` (1029077 bytes)
+- `ref14_carphotographers_gallery_15.jpg` (361804 bytes)
+- `ref14_carphotographers_gallery_16.jpg` (581091 bytes)
+- `ref14_carphotographers_gallery_17.jpg` (360758 bytes)
+- `ref14_carphotographers_gallery_18.jpg` (51995 bytes)
+- `view-03-left-side.jpg` (38869 bytes)
+- `view-05-rear34.jpg` (51102 bytes)
+- `view-07-top.jpg` (40139 bytes)
+- `view-08-low-angle.jpg` (41094 bytes)
+- `yLFyCOmslhID8M6uyqWn8_HhaXQLe8XwzT5hMmFfncmosTY_CuF4RBIu_SdPeiALcuDwdB3GrBVnTx5WZ2Tj-xbQyzlPZd3SpCTB7Hk25cx5yGK-gKCiFO405jk8IV0y4drJBYNLA8UeYTAR7_Qu9XISRJva6XFLk7u2Gs-JGSqsjMtLX9vFy8It2434jnMu.jpg` (120370 bytes)
+- `ya2-pgy1qn2FoKFLBn9GxneRdY9iSgawR78fiRgsViYBvD2eoui172Q_-6Qg-yGVLQ-zO2ZA2ADMn3ih0tCTpIs31L9f0HaxOawvoIR2bwbhikDgoW_iwW63h748GmFtUQwJNrju8wGupBjAcWYJAWJCcMNqeIcQRO2xqT2P5G5l_wTp3N8nmKr41drbTc8m.jpg` (236323 bytes)
+- `スクリーンショット 2026-12-03 092958.png` (401935 bytes)
+- `スクリーンショット 2026-12-03 093236.png` (525329 bytes)
+- `スクリーンショット 2026-12-03 093243.png` (648667 bytes)
+- `スクリーンショット 2026-12-03 125307.png` (492336 bytes)
+- `スクリーンショット 2026-12-03 125647.png` (379813 bytes)
+- `スクリーンショット 2026-12-03 130211.png` (477172 bytes)
+- `スクリーンショット 2026-12-03 130422.png` (511725 bytes)
+- `スクリーンショット 2026-12-03 130444.png` (476484 bytes)
+- `スクリーンショット 2026-12-03 152924.png` (528835 bytes)
+
+All removed files remain recoverable from the restore-point branch. Game HTML/source/ZIP, main prompt, test records and non-image files were not deleted. Reference metadata JSON was pruned to list only the locally retained reference images.
