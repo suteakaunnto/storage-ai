@@ -1,0 +1,42 @@
+name: P2 Independent Browser Bot QA
+
+on:
+  push:
+    branches:
+      - p2-independent-bot-qa-20261204
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  p2-browser-bot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout exact test revision
+        uses: actions/checkout@v4
+        with:
+          ref: p2-independent-bot-qa-20261204
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Playwright and Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run browser bot across all 24 cars
+        run: node tests/p2-independent-bot.js
+
+      - name: Upload driving telemetry and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p2-independent-bot-results
+          path: p2-bot-results/
+          if-no-files-found: warn
+          retention-days: 14
