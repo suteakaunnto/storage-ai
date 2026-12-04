@@ -4,13 +4,11 @@
 
 ## 目的
 
-Arena.ai WorkspaceからダウンロードしたZIPアーカイブと、今回の整理・検証に関する記録を後から保管します。
+Arena.ai WorkspaceからダウンロードしたZIPアーカイブと、今回の整理・検証に関する記録を保管します。
 
-## 受け入れ予定ファイル
+## 保管ファイル
 
-以下はArena.ai側で作成・検証されたアーカイブです。ファイル本体は、ユーザーが後からアップロードする予定です。
-
-- `homura-interior-references-20261202.zip` — HOMURA内装参考写真81枚と取得記録
+- `homura-interior-references-20261202.zip` — HOMURA内装参考写真81枚と取得記録（34,626,403 bytes）
 - `homura-interior-qa-history-20261202.zip` — HOMURA内装v1〜v3の過去QA資料
 - `car-model-audit-history-20261202.zip` — 車体監査資料
 - `p2-spinfix-archive-20261202.zip` — P2 Spinfix関連の過去資料
@@ -27,19 +25,22 @@ Arena.aiの完了報告によると、5つのZIPはすべて破損チェック�
 - 公式リリースMD5：`5a03c6da…`
 - 実機確認用HTML MD5：`fce98b7e…`
 
-この記録はArena.aiからの報告内容を転記したものであり、このGitHubフォルダにZIP本体がアップロードされるまでは、GitHub上でバックアップ保管が完了したことを意味しません。
+この節はArena.ai側からの検証報告を転記したものです。
 
-## アップロード後の確認
+## 2026-12-05 GitHubアップロード記録
 
-ZIPを追加したら、可能な範囲で次を確認してください。
+`homura-interior-references-20261202.zip` のGitHubへのpushが完了しました。
 
-1. ファイル名とサイズ
-2. ZIP破損チェック
-3. ZIP内のファイル一覧
-4. 同梱されたSHA-256 manifestがある場合は照合
-5. 5つすべて揃っているか
+- リポジトリ：`suteakaunnto/storage-ai`
+- ブランチ：`VOXEL-HORIZON-JAPAN`
+- 保存先：`backups/2026-12-05-workspace-cleanup/homura-interior-references-20261202.zip`
+- ファイルサイズ：34,626,403 bytes（約34.63 MB）
+- ローカルでのZIP検査：`unzip -t` でエラーなし
+- Gitコミット：`1ec838f` — `backup: add HOMURA interior reference archive`
+- push結果：`03a6de3..1ec838f`、`VOXEL-HORIZON-JAPAN -> VOXEL-HORIZON-JAPAN`
+- 認証方法：Termux上のGitHub CLI（`gh auth login`）によるブラウザ認証後、`gh auth setup-git` を実行してHTTPS push
 
-ZIP本体は、ユーザーがアップロードするまで追加・生成・変更しないでください。
+PATを直接使ったpushは403で失敗しましたが、GitHub CLIのブラウザ認証に切り替えた後、上記コミットのpushに成功しました。
 
 ## 注意
 
