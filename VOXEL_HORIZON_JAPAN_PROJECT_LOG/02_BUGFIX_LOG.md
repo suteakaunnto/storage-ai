@@ -79,3 +79,4 @@
 - 低画質LOD 0.10mの小さな窓穴は残存（mochi 176、gorilla/monster各20）。
 - 路面プローブのブレーキ計測修正は詳細不明。
 - LibreTube等の別プロジェクトの不具合は本ログに混在させない。
+undefined
