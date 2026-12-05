@@ -47,3 +47,31 @@ PATを直接使ったpushは403で失敗しましたが、GitHub CLIのブラウ
 - このアーカイブはゲーム本体や最新P2ソースの代替ではありません。
 - 最新の復元用バックアップはArena.ai Workspace側の `backup/p2-quality-before/` です。
 - このフォルダには、今回の整理で退避した参考画像・過去QA資料を保管します。
+
+
+## 2026-12-05 Workspace ZIP退避・削除完了
+
+Arena.ai側の完了報告によると、次の5つのZIPはGitHubへの外部バックアップ保存後、Arena.ai Workspace内の `download-archives/` から削除された。削除前に5ファイルすべてのファイル名と、作成時に記録されたSHA-256が一致することを確認したとの報告。
+
+- `homura-interior-references-20261202.zip` — 34.63 MB
+- `homura-interior-qa-history-20261202.zip` — 5.30 MB
+- `car-model-audit-history-20261202.zip` — 6.10 MB
+- `p2-spinfix-archive-20261202.zip` — 4.77 MB
+- `p2-quality-extra-screenshots-20261202.zip` — 4.97 MB
+
+GitHub保管先：`backups/2026-12-05-workspace-cleanup/`（本READMEと同じフォルダ）。Arena.ai側の削除報告では、5件のみ削除し、GitHub側のバックアップには変更を加えていない。
+
+### Workspace容量の結果（Arena.ai報告）
+- 削除直前：77.06 MB / 407 files
+- 削除後：21.28 MB / 402 files
+- 削減量：55.77 MB
+- 整理開始前の93.02 MBからの累計削減：71.74 MB（約77%）
+
+### 保護対象・保持物
+- `backup/p2-quality-before/`：削除前後の照合で72/72 OKを維持。
+- 公式版 `release/voxel-horizon.html`：MD5先頭 `5a03c6da…`、変更なしとの報告。
+- 実機確認用 `release/voxel-horizon-p2-verification.html`：MD5先頭 `fce98b7e…`、変更なしとの報告。
+- Workspace内に残したZIP：`release/voxel-horizon-source-v03.zip` と `backup/p2-quality-before/release/voxel-horizon-source-v03.zip`。
+- `download-archives/README.md` と `manifests/` は削除・変更せず保持。READMEの記述更新は別途必要。
+
+注：容量・ハッシュ照合・削除結果はArena.ai側の完了報告に基づく。ChatGPTがArena.ai Workspaceを直接走査して独立確認した値ではない。
