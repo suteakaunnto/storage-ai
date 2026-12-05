@@ -76,3 +76,18 @@ To https://github.com/suteakaunnto/storage-ai.git
 - HOMURA RT-A内装v2の微調整とQA内容を、ブランチ直下READMEから要約。
 - P3ワールド案（10×10km基準、12×12/14×14km拡張候補）と未決事項を記録。
 - プロジェクトの継続記録用フォルダを作成。
+
+
+## 2026-12-05 — Arena.ai Workspace整理完了・次の確認対象
+
+- Arena.ai側の報告で、GitHubへ退避済みのZIP 5件を、ファイル名と作成時SHA-256の一致確認後にWorkspaceから削除した。対象は `homura-interior-references-20261202.zip`、`homura-interior-qa-history-20261202.zip`、`car-model-audit-history-20261202.zip`、`p2-spinfix-archive-20261202.zip`、`p2-quality-extra-screenshots-20261202.zip`。
+- Workspace容量は77.06 MBから21.28 MBへ減少（55.77 MB削減）。整理開始前93.02 MBからの累計削減は71.74 MB。ファイル数は407から402。
+- `backup/p2-quality-before/` は72/72 OK、公式版HTMLと実機確認用HTMLのMD5は変更なしとの報告。Arena.ai側の報告であり、ChatGPTによるWorkspace独立検証ではない。
+- GitHub保管先と詳細は `backups/2026-12-05-workspace-cleanup/README.md` を参照。
+
+### 新たに確認されたチェースカメラ症状（未修正・調査待ち）
+- 既存のカメラ改善（後方距離の制限、FOV調整、車体サイズに応じた調整、垂直追従の臨界減衰スプリング化、壁への埋まり防止等）は2026-12-05の開発AI報告に記録済み。
+- その後、ユーザーから「通常の道路を直進しているだけでも、カメラが徐々に車両へ近づき、近づきすぎると急に後方へ戻る」症状が報告された。
+- この症状は既存のカメラ改善と区別して扱い、現時点では未解決・未検証。次の作業対象はチェースカメラの距離変動原因の調査と修正。
+- 調査候補：距離補間/スムージング、フレームレート依存、速度・加速度連動、障害物回避/衝突判定、目標位置と実位置の不一致、複数更新処理、モード切替時の状態残留。
+- 対象外：車両物理、サスペンション、タイヤ、エンジン、UI、車両モデルなど無関係な機能。
