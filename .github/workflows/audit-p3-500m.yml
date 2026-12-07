@@ -12,7 +12,7 @@ permissions:
   contents: read
   actions: read
 concurrency:
-  group: p3-500m-audit-\${{ github.ref }}
+  group: p3-500m-audit
   cancel-in-progress: false
 jobs:
   browser-and-static-audit:
@@ -35,7 +35,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: p3-500m-audit-\${{ github.run_number }}
+          name: p3-500m-audit
           path: |
             audit-report.json
             browser-observations.json
