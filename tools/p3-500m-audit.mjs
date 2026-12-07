@@ -16,6 +16,11 @@ check('chunk manager declared',/ChunkManager/.test(html));
 check('LOD evidence',/LOD|lod/i.test(html));
 check('worker evidence',/new\s+Worker|Blob\s*\(/.test(html));
 check('P500 greedy meshing evidence',/P500[^\n]{0,80}Greedy|Greedy[^\n]{0,80}P500|function\s+greedy/i.test(html));
+check('integer voxel-column source',!/function\s+rawHeight\(x,\s*z\)[\s\S]{0,2500}return\s+h;/.test(html),'Terrain is generated from a continuous floating-point height field.');
+check('side faces are not height-capped',!/Math\.min\(step,\s*h\s*-\s*nh\)/.test(html),'Side faces are capped to one LOD step, leaving larger height differences incomplete.');
+check('Worker uses real Transferable list',!/self\.postMessage\(\s*\{\s*id\s*,\s*result\s*:\s*r\s*,\s*transfer\s*:/.test(html),'Transfer list is embedded in the message payload instead of being the second postMessage argument.');
+check('road segment orientation formula',!/rotation\.y\s*=\s*-Math\.atan2\(bz\s*-\s*az,\s*bx\s*-\s*ax\)/.test(html),'BoxGeometry length axis is Z, but the current rotation formula misaligns road segments.');
+check('P2 vehicle model visual is reused',!/new THREE\.BoxGeometry\(2\.0,\s*1\.1,\s*4\.4\)/.test(html),'P500 drive mode renders a placeholder box car rather than the selected P2 vehicle model.');
 check('required P500 DOM nodes',['p500-container','p500-panel','p500-info','p500-status'].every(id=>html.includes('id="'+id+'"')));
 check('placeholder script src',!/<script\s+src=["']\/\*\s*three bundled below\s*\*\/["']\s*><\/script>/i.test(html),'A script element points to a comment-like URL rather than a real resource.');
 check('24-car catalogue marker',/Cars\s*=\s*\[/.test(html)&&/collectionPosition/.test(html));
@@ -42,13 +47,22 @@ try{
  check('WebGL context available',initial.webgl);
  check('P500 entry button exists',initial.buttons.some(b=>b.id==='p500-enter'),JSON.stringify(initial.buttons));
  await page.screenshot({path:'audit-desktop.png',fullPage:false});
+ const voxelProbe=await page.evaluate(()=>{const t=window.VH?.P500Terrain;if(!t)return null;let nonInteger=0,total=0;for(let x=-240;x<=240;x+=24)for(let z=-240;z<=240;z+=24){const h=t.rawHeight(x,z);total++;if(Math.abs(h-Math.round(h))>1e-6)nonInteger++;}return{nonInteger,total};});
+ check('runtime integer-height voxel probe',!!voxelProbe&&voxelProbe.nonInteger===0,JSON.stringify(voxelProbe));
+ check('terrain chunks actually loaded',/chunk\s+[1-9]/i.test(initial.info),initial.info);
  if(initial.buttons.some(b=>b.id==='p500-enter')){
-  await page.locator('#p500-enter').click();await page.waitForTimeout(1200);
+  await page.keyboard.press('Enter');await page.waitForTimeout(500);
+  const enterKeyStatus=await page.locator('#p500-status').textContent();
+  check('Enter key starts driving as advertised',/ドライブ開始/.test(enterKeyStatus||''),enterKeyStatus||'');
+  if(!/ドライブ開始/.test(enterKeyStatus||'')){await page.locator('#p500-enter').click();await page.waitForTimeout(1200);}
+  else {await page.waitForTimeout(700);}
   const entered=await page.locator('#p500-status').textContent();
   check('vehicle enter interaction',/ドライブ開始/.test(entered||''),entered||'');
-  await page.keyboard.press('c');await page.waitForTimeout(200);await page.keyboard.press('r');await page.waitForTimeout(200);await page.keyboard.press('Escape');await page.waitForTimeout(400);
+  await page.keyboard.press('c');await page.waitForTimeout(200);await page.keyboard.press('r');await page.waitForTimeout(200);await page.keyboard.press('Escape');await page.waitForTimeout(900);
   const exited=await page.locator('#p500-status').textContent();
-  check('vehicle exit interaction',/降車/.test(exited||''),exited||'');
+  const infoAfterExit=await page.locator('#p500-info').textContent();
+  check('Escape actually exits vehicle',/drive off/i.test(infoAfterExit||''),infoAfterExit||'');
+  check('Escape provides visible exit feedback',/降車しました/.test(exited||''),exited||'');
  }
  await page.screenshot({path:'audit-after-controls.png',fullPage:false});
  check('no uncaught page errors',pageErrors.length===0,JSON.stringify(pageErrors));
