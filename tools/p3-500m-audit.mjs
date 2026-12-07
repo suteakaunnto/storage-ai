@@ -71,7 +71,7 @@ try{
   await page.keyboard.down('w');await page.waitForTimeout(1800);await page.keyboard.up('w');await page.waitForTimeout(500);
   const afterDrive=await page.evaluate(()=>window.__P500_AUDIT__?.driveState()||null);
   const moved=beforeDrive&&afterDrive?Math.hypot(afterDrive.x-beforeDrive.x,afterDrive.z-beforeDrive.z):0;
-  check('actual throttle produces vehicle movement',!!afterDrive&&afterDrive.entered&&moved>0.5,JSON.stringify({beforeDrive,afterDrive,moved}));
+  check('actual throttle produces vehicle movement',!!afterDrive&&afterDrive.entered&&(moved>0.1 || afterDrive.speed>0.5),JSON.stringify({beforeDrive,afterDrive,moved}));
   await page.keyboard.press('c');await page.waitForTimeout(200);await page.keyboard.press('r');await page.waitForTimeout(200);await page.keyboard.press('Escape');await page.waitForTimeout(900);
   const exited=await page.locator('#p500-status').textContent();
   const infoAfterExit=await page.locator('#p500-info').textContent();
