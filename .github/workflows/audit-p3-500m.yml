@@ -1,0 +1,45 @@
+name: P3 500m Deep Audit
+on:
+  push:
+    branches:
+      - audit-p3-500m
+    paths:
+      - 'voxel-horizon-p3-500m-test.html'
+      - 'tools/p3-500m-audit.mjs'
+      - '.github/workflows/audit-p3-500m.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: p3-500m-audit-\${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  browser-and-static-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout audit branch
+        uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Playwright
+        run: npm install --no-save playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run static and real browser audit
+        run: node tools/p3-500m-audit.mjs
+      - name: Upload audit report and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p3-500m-audit-\${{ github.run_number }}
+          path: |
+            audit-report.json
+            browser-observations.json
+            audit-desktop.png
+            audit-after-controls.png
+          if-no-files-found: warn
+          retention-days: 30
