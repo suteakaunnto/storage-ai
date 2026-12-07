@@ -1,0 +1,76 @@
+name: P3 latest HTML browser verification
+on:
+  push:
+    branches: [audit-p3-500m]
+    paths:
+      - .github/workflows/audit-p3-latest.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout audit branch
+        uses: actions/checkout@v4
+      - name: Download exact target HTML from project branch
+        run: |
+          curl -fL --retry 3 'https://raw.githubusercontent.com/suteakaunnto/storage-ai/VOXEL-HORIZON-JAPAN/voxel-horizon-p3-500m-test%20%281%29.html' -o p3-latest.html
+          sha256sum p3-latest.html | tee source-sha256.txt
+          test "$(wc -c < p3-latest.html)" -gt 100000
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test dependencies
+        run: |
+          npm init -y
+          npm install playwright
+          npx playwright install --with-deps chromium
+      - name: Run Chromium and capture screenshots
+        run: |
+          cat > audit.cjs <<'EOF'
+          const { chromium } = require('playwright');
+          const fs = require('fs');
+          (async () => {
+            const browser = await chromium.launch({headless:true,args:['--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+            const results = {startedAt:new Date().toISOString(), errors:[], consoleErrors:[], pageErrors:[], requestsFailed:[], screenshots:[]};
+            const page = await browser.newPage({viewport:{width:1440,height:900}, deviceScaleFactor:1});
+            page.on('pageerror', e=>results.pageErrors.push(String(e)));
+            page.on('console', m=>{if(m.type()==='error')results.consoleErrors.push(m.text())});
+            page.on('requestfailed', r=>results.requestsFailed.push({url:r.url(),error:r.failure()?.errorText}));
+            await page.goto('file://' + process.cwd() + '/p3-latest.html',{waitUntil:'load',timeout:60000}).catch(e=>results.errors.push('goto: '+e.message));
+            await page.waitForTimeout(30000);
+            results.desktop = await page.evaluate(() => ({
+              title:document.title, readyState:document.readyState,
+              bodyText:(document.body?.innerText||'').slice(0,8000),
+              canvas:[...document.querySelectorAll('canvas')].map(c=>({id:c.id,width:c.width,height:c.height,clientWidth:c.clientWidth,clientHeight:c.clientHeight,webgl:!!(c.getContext('webgl2')||c.getContext('webgl'))})),
+              vhKeys:typeof window.VH==='undefined'?[]:Object.keys(window.VH),
+              p500:typeof window.VH?.P500Main==='undefined'?null:Object.keys(window.VH.P500Main),
+              chunks:window.VH?.P500Main?.stats||window.VH?.P3?.stats||null
+            }));
+            await page.screenshot({path:'p3-desktop.png',fullPage:true}).catch(e=>results.errors.push('desktop screenshot: '+e.message));
+            results.screenshots.push('p3-desktop.png');
+            await page.setViewportSize({width:960,height:540});
+            await page.waitForTimeout(3000);
+            await page.screenshot({path:'p3-landscape.png',fullPage:true}).catch(e=>results.errors.push('landscape screenshot: '+e.message));
+            results.screenshots.push('p3-landscape.png');
+            results.finishedAt=new Date().toISOString();
+            fs.writeFileSync('audit-results.json',JSON.stringify(results,null,2));
+            await browser.close();
+          })().catch(e=>{console.error(e);process.exit(1)});
+          EOF
+          node audit.cjs
+          cat audit-results.json
+      - name: Upload screenshots and audit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p3-latest-browser-audit
+          path: |
+            p3-desktop.png
+            p3-landscape.png
+            audit-results.json
+            source-sha256.txt
+          if-no-files-found: warn
