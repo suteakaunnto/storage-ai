@@ -1,0 +1,1 @@
+Trigger-only marker for the isolated P3 500m audit branch. No game source changes.
