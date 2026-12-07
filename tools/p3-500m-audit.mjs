@@ -52,8 +52,12 @@ try{
  }
  await page.screenshot({path:'audit-after-controls.png',fullPage:false});
  check('no uncaught page errors',pageErrors.length===0,JSON.stringify(pageErrors));
- check('no HTTP 4xx/5xx responses',badResponses.length===0,JSON.stringify(badResponses));
- check('no failed network requests',failedRequests.length===0,JSON.stringify(failedRequests));
+ const appBad=badResponses.filter(x=>!x.url.includes('/cdn-cgi/rum'));
+ check('no application HTTP 4xx/5xx responses',appBad.length===0,JSON.stringify(appBad));
+ const appFailed=failedRequests.filter(x=>!x.url.includes('/cdn-cgi/rum'));
+ check('no failed application network requests',appFailed.length===0,JSON.stringify(appFailed));
+ check('vehicle state reports drive off after Escape',/drive off/i.test((await page.locator('#p500-info').textContent())||''),'Escape should leave the P500 drive state.');
+ check('status feedback after Escape',/降車/.test((await page.locator('#p500-status').textContent())||''),'Escape currently does not update the status message.');
  fs.writeFileSync('browser-observations.json',JSON.stringify({initial,pageErrors,consoleErrors,badResponses,failedRequests},null,2));
 }catch(e){findings.push({name:'browser execution',detail:e.stack||String(e)});checks.push({name:'browser execution',status:'FAIL',detail:e.message});}
 finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
