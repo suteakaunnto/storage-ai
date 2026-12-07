@@ -109,3 +109,34 @@ Termuxから34.63MBのZIPをGitHubへ送る際、PATを使ったHTTPS pushは403
 
 ### 次の作業
 Step 3を実行し、証拠付きの最終判定（READY_FOR_IMPLEMENTATION / READY_WITH_CONDITIONS / NOT_READY / AUDIT_INCOMPLETE）を受け取る。判定後もユーザーの明示承認なしに実装へ進まない。
+
+
+
+## 2026-12-07 — 最新引き継ぎ（Phase 1 Step 3完了）
+
+### 現在地
+- Phase 1 Step 1：Arena.ai報告上完了。P2/P3 UI分離、P2ビルドからP3試作除外、Chromium回帰13項目PASSとの報告。
+- Phase 1 Step 2：設計・監査専用として完了。46ファイルのハッシュ一致、コード変更ゼロとの報告。
+- Phase 1 Step 3：最終アーキテクチャ監査完了。判定は **READY_WITH_CONDITIONS**。最終報告書は `phase1-step3-final-architecture-audit-20261207.md`。
+- Step 3ではコード変更0、P2公式版/正典ソース/P3実装変更0、46ファイル全一致、公式HTML MD5 `b711cdfe7912baa5c5cb9b5f236adc55`不変とのArena.ai報告。
+
+### Step 3で確定した重要事項
+- Physics Contract：`ground`/`contact`必須、`resetSpot`任意（存在時使用）、`heightAt`/`blockAt`任意。
+- WorldFactoryは基本機構あり。ただし`createWorld()`実行時失敗時のTestTrackフォールバックは未確認。track再生成とst.world切替は別物として扱う。
+- World破棄時のGeometry/Material明示解放は240_drive側では未確認。Chunk側にはdispose実装があるとの報告。
+- Scene↔Drive循環依存は実在。Scene→Driveを維持し、Drive→Scene内部参照を公開API化する案Aを推奨。
+- P2/P3名前空間衝突は存在するが、P2ビルドはP3試作除外で保護。P3試作側でVH.Blocks/CONFIG/Stateを分離する。
+- Chunk/WorkerのTransferableと一部disposeは実装済み。7状態管理、キャンセル、異常時再試行等は未確認/未実装。
+- オープンワールド仕様は維持。12km×12km、GUNMA EMPIRE、道路160km+/40本+等を削除・縮小しない。
+
+### Step 4の作業範囲（次に作成するArena向けプロンプト）
+- Step 2文書4のresetSpot記述を「任意（存在時に使用）」へ統一。
+- 文書9/10のロードマップ番号・粒度の対応注記。
+- createWorld失敗時復旧、World破棄時メモリ解放、Worker異常系などを実装要件/未確認事項として整理。
+- 証拠・参照先・修正前後差分を記録。
+- **設計文書のみ変更可。ゲームコード、HTML、CSS、ビルドスクリプト、P2/P3実装ファイルの変更は禁止。**
+- ハッシュ基準を取得し、コード/公式HTML/P2正典ソースが不変であることを確認。
+- 実装開始・次ステップ移行はユーザーの明示承認待ち。自動で実装しない。
+
+### 絶対保護
+P2公式HTML、P2正典ソース、24台/HOMURA、物理、カメラ、入力/タッチ、UI、設定保存、オフライン配布方式を変更しない。Arena Workspaceが最新ソースの正本。GitHubは記録・参照用であり、Arena向け作業指示にcommit/pushを含めない。Arena.ai報告と独立検証を区別する。
