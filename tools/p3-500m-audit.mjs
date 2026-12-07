@@ -10,6 +10,7 @@ const check=(name,ok,detail='')=>{checks.push({name,status:ok?'PASS':'FAIL',deta
 check('HTML document shell',/<!doctype html>/i.test(html)&&/<html[\s>]/i.test(html)&&/<\/html>/i.test(html));
 check('Three.js embedded bundle',/THREE\.REVISION|REVISION:/.test(html)&&/WebGLRenderer/.test(html));
 check('P500 bootstrap',/VH\.P500Main\s*=\s*\(/.test(html)&&/VH\.P500Main\.init/.test(html));
+check('Enter key shortcut is implemented',/e\.code\s*===\s*['\"]Enter['\"]|e\.key\s*===\s*['\"]Enter['\"]/.test(html),'The UI advertises Enter, but the P500 key handler does not implement it.');
 check('terrain API declared',/VH\.P500Terrain\s*=/.test(html));
 check('physics bridge declared',/makeWorldContract|ground\s*\(|contact\s*\(/.test(html));
 check('chunk manager declared',/ChunkManager/.test(html));
@@ -58,11 +59,11 @@ try{
  if(initial.buttons.some(b=>b.id==='p500-enter')){
   await page.keyboard.press('Enter');await page.waitForTimeout(500);
   const enterKeyStatus=await page.locator('#p500-status').textContent();
-  check('Enter key starts driving as advertised',/ドライブ開始/.test(enterKeyStatus||''),enterKeyStatus||'');
-  if(!/ドライブ開始/.test(enterKeyStatus||'')){await page.locator('#p500-enter').click();await page.waitForTimeout(1200);}
+  check('Enter key starts driving as advertised',/^ドライブ開始。/.test(enterKeyStatus||''),enterKeyStatus||'');
+  if(!/^ドライブ開始。/.test(enterKeyStatus||'')){await page.locator('#p500-enter').click();await page.waitForTimeout(1200);}
   else {await page.waitForTimeout(700);}
   const entered=await page.locator('#p500-status').textContent();
-  check('vehicle enter interaction',/ドライブ開始/.test(entered||''),entered||'');
+  check('vehicle enter interaction',/^ドライブ開始。/.test(entered||''),entered||'');
   await page.keyboard.press('c');await page.waitForTimeout(200);await page.keyboard.press('r');await page.waitForTimeout(200);await page.keyboard.press('Escape');await page.waitForTimeout(900);
   const exited=await page.locator('#p500-status').textContent();
   const infoAfterExit=await page.locator('#p500-info').textContent();
