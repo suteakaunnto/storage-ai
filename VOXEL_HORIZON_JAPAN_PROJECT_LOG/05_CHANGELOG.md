@@ -155,3 +155,49 @@ Arena.ai開発AIから共有された修正完了報告を記録。以下の数�
 - 12kmワールドの実測性能、Worker異常系、実機動作、Origin Rebasingは未検証。
 
 ※上記はArena.aiから共有された報告の記録。ChatGPTがWorkspaceの変更や全テストを独立確認したという意味ではない。
+
+
+
+## 2026-12-07 — Phase 1 Step 3：最終アーキテクチャ監査・実装準備判定
+
+### 最終判定
+**READY_WITH_CONDITIONS**。重大な設計矛盾は確認されなかったが、実装前に設計文書の修正と未確認事項の扱いを確定する必要がある。実装開始は未承認であり、ユーザーの明示承認待ち。
+
+### 監査報告書（Arena.ai開発AI報告）
+- 添付・共有された最終報告書：`phase1-step3-final-architecture-audit-20261207.md`。
+- Step 2の10設計文書と実コードをA〜Kの項目で照合したとの報告。
+- Physics Contract：`ground`/`contact`は物理から直接・必須に呼ばれる。`resetSpot`は存在チェック付きで任意。`heightAt`/`blockAt`は物理から直接呼ばれず、任意。
+- WorldFactory：二重初期化防止、buildScene失敗時に旧trackを保持するtry/catch、車両位置保持を確認。`createWorld()`自体の実行時失敗時フォールバックは未確認。
+- Scene↔Drive循環依存は実在。Scene→Driveの呼出方向を維持し、Drive→Sceneの内部参照を公開API経由にする案Aを推奨。
+- P2/P3：`VH.Blocks`の再定義、`VH.CONFIG`/`VH.State`の拡張競合は実在するが、P2ビルドはP3試作を除外するためP2は保護されるとの報告。P3試作側の名前空間分離が必要。
+- 座標系：Y上向き、heading 0=北（-Z）、ラジアンで一致。
+- Chunk/Worker：TransferableとGeometry/Materialのdispose処理を確認。7状態の明示的状態遷移、生成中キャンセル、古い結果破棄、重複生成防止、クラッシュ時再試行は未確認または未実装。
+- Save：localStorage設定キー2箇所と保存/読込処理を確認。ベストタイム等の進行データ保存は未実装。
+- オープンワールド構想（12km×12km、GUNMA EMPIRE、道路160km+/主要道路40本+、1mボクセル、64mチャンク、8m/16m LOD、Greedy Meshing、オリジナル峠道）は維持。
+- 初期化順序UI→Scene→select→フレームループを確認。必須モジュール未定義時やWorker起動不能時の明示的復旧は未確認。
+- Step 2後から46ファイル全一致、公式HTML MD5 `b711cdfe7912baa5c5cb9b5f236adc55`不変との報告。
+
+### 文書修正が必要な点
+1. Step 2文書4（physics-contract）：`resetSpot`が表では任意、3.1節では必須契約に含まれる。実コードに合わせ「任意（存在時はリセットに使用、フォールバック付き）」へ統一する。
+2. Step 2文書9/10：ロードマップの粒度・番号が異なる。文書10の6ステップと文書9の大枠ステップ0〜4の対応を注記する。
+
+### 未確認・未検証事項（完了扱い禁止）
+- `createWorld()`実行時失敗時のTestTrackフォールバック。
+- World破棄時のGeometry/Material明示解放（240_drive側ではscene.removeのみ確認との報告）。
+- Chunk/Workerの7状態管理、キャンセル、古い結果破棄、重複生成防止、クラッシュ/タイムアウト再試行。
+- REDMAGIC Astra実機性能、FPS/RAM/GPU、チャンク生成時間、長時間メモリ増加、低メモリ復旧。
+- チャンク境界の段差/隙間、遠近LOD高さずれ、ブラウザでのWorld差し替え。
+- GitHub Actions未実施。
+
+### 実装ロードマップ評価
+報告書は、P3名前空間分離→Scene↔Drive循環依存解消→ChunkManager正式化→VH.World正式化→Save独立化→REDMAGIC Astra実測の6段階を提案。ステップ2はP2の190_scene.js/240_drive.jsを変更するため、変更前後ハッシュ・最小差分・P2回帰13項目が必須。各段階でユーザー承認を得る。
+
+### 必須の保護条件
+- Step 3でコード変更0、P2公式版変更0、P2正典ソース変更0、P3実装変更0とのArena.ai報告。
+- P2公式HTML、P2正典ソース、24台の車両/HOMURA、物理、カメラ、入力、タッチ、UI、設定保存、オフライン配布方式を無断変更しない。
+- Arena Workspaceを最新ソースの正本とする。GitHub上の旧ZIP/試作を最新と決めつけない。
+- Arena.aiの報告とChatGPTの独立検証を混同しない。
+- オープンワールドは将来拡張として維持し、現時点で大規模実装は開始しない。
+
+### 次の作業
+Phase 1 Step 4「設計文書の整合性修正・実装前条件の確定」。この段階は設計文書と監査記録のみを対象とし、ゲームコード・HTML・CSS・ビルドスクリプト変更は禁止。Step 4完了後も実装開始には別途ユーザーの明示承認が必要。
