@@ -30,3 +30,30 @@
 - ジャンプ着地の前後輪2回接地をさらに調整するか判断する。
 - 低画質LOD 0.10mで残る窓穴（mochi 176、gorilla/monster各20）を修正するか判断する。
 - 路面プローブのブレーキ計測修正の詳細・検証結果を確認する。
+
+
+## 2026-12-07 — Phase 1 Step 1/2 完了・Step 3監査待ち
+
+### Phase 1 Step 1 — P2/P3ソース境界の復元（Arena.ai開発AI報告）
+- src/js/500_ui.jsをP2のVH.UIへ復元し、P3試作UIをsrc/js/500m_ui.js（VH.P500UI）へ分離したとの報告。
+- build.pyはP2ビルドからP3試作ファイルを除外する最小変更、build_500m.pyはP3側UI参照先を500m_ui.jsへ変更したとの報告。
+- P2ビルド27セクション、VH.UI定義1箇所、P2成果物にVH.P500UIなし、P3試作ファイル除外を確認したとの報告。
+- Chromium回帰13項目PASS、24台・HOMURA・設定保存/再読み込み・ドライブモード・移動・カメラ・キーボード・タッチ・コンソールエラー0との報告。
+- 8枚のスクリーンショットをqa/p2-step1/に保存したとの報告。
+- 正式版HTMLは未変更、MD5 b711cdfe7912baa5c5cb9b5f236adc55との報告。
+- REDMAGIC Astra実機、GitHub Actions、P3試作の実行確認は未実施。Arena.ai報告でありChatGPT独立再実行ではない。
+
+### Phase 1 Step 2 — 設計・監査専用（Arena.ai開発AI報告）
+- 46ファイルの作業前ハッシュを記録し、作業後に全件一致したとの報告。
+- 10件の設計・監査文書を作成。コード変更ゼロ、P2ソースと公式HTMLは未変更との報告。
+- 主要発見：240_drive.jsにWorldFactory = VH.World || VH.TestTrackの選択機構があるとの報告。Scene↔Drive循環依存、P3試作側のVH.Blocks再定義、VH.CONFIG/VH.State拡張競合を記録。
+- 座標系はY上向き、heading 0は北（-Z）との整理。
+- Physics Contractはground/contact/resetSpot必須、heightAt/blockAt任意とする記述と、heightAtも契約関数とする記述が混在。Step 3で実コードの呼び出し元まで照合する。
+- Worker失敗時の復旧、REDMAGIC Astra実機、12km全域のメモリ/性能、Origin Rebasingは未検証。
+- 最終報告書：phase1-step2-final-report-20261207.md。10設計書の実在・内容はArena Workspace側で管理し、GitHub上にあると未確認のファイルを参照済み扱いしない。
+
+### 現在の判定
+- Step 1：Arena.ai報告上完了。独立再検証は未実施。
+- Step 2：Arena.ai報告上完了（設計・監査のみ）。独立再検証は未実施。
+- Step 3：プロンプト作成済み、実行前。監査専用でコード変更禁止。
+- 実装フェーズ：未承認。P2保護を維持する。
