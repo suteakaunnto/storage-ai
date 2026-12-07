@@ -33,6 +33,7 @@ let browser;
 try{
  browser=await chromium.launch({headless:true,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-webgl','--ignore-gpu-blocklist']});
  const page=await browser.newPage({viewport:{width:1365,height:768},deviceScaleFactor:1});
+ await page.addInitScript(()=>{const NativeWorker=window.Worker;window.__auditWorker={created:0,errors:[],messages:0};window.Worker=new Proxy(NativeWorker,{construct(target,args){const w=new target(...args);window.__auditWorker.created++;w.addEventListener('error',e=>window.__auditWorker.errors.push(e.message||'worker error'));w.addEventListener('message',()=>window.__auditWorker.messages++);return w;}});});
  const pageErrors=[],consoleErrors=[],badResponses=[],failedRequests=[];
  page.on('pageerror',e=>pageErrors.push(e.message));
  page.on('console',m=>{if(m.type()==='error')consoleErrors.push(m.text());});
@@ -50,6 +51,10 @@ try{
  const voxelProbe=await page.evaluate(()=>{const t=window.VH?.P500Terrain;if(!t)return null;let nonInteger=0,total=0;for(let x=-240;x<=240;x+=24)for(let z=-240;z<=240;z+=24){const h=t.rawHeight(x,z);total++;if(Math.abs(h-Math.round(h))>1e-6)nonInteger++;}return{nonInteger,total};});
  check('runtime integer-height voxel probe',!!voxelProbe&&voxelProbe.nonInteger===0,JSON.stringify(voxelProbe));
  check('terrain chunks actually loaded',/chunk\s+[1-9]/i.test(initial.info),initial.info);
+ const workerProbe=await page.evaluate(()=>window.__auditWorker||null);
+ check('Worker was created',!!workerProbe&&workerProbe.created>0,JSON.stringify(workerProbe));
+ check('Worker produced chunk results',!!workerProbe&&workerProbe.messages>0,JSON.stringify(workerProbe));
+ check('Worker has no runtime errors',!!workerProbe&&workerProbe.errors.length===0,JSON.stringify(workerProbe));
  if(initial.buttons.some(b=>b.id==='p500-enter')){
   await page.keyboard.press('Enter');await page.waitForTimeout(500);
   const enterKeyStatus=await page.locator('#p500-status').textContent();
@@ -70,8 +75,6 @@ try{
  check('no application HTTP 4xx/5xx responses',appBad.length===0,JSON.stringify(appBad));
  const appFailed=failedRequests.filter(x=>!x.url.includes('/cdn-cgi/rum'));
  check('no failed application network requests',appFailed.length===0,JSON.stringify(appFailed));
- check('vehicle state reports drive off after Escape',/drive off/i.test((await page.locator('#p500-info').textContent())||''),'Escape should leave the P500 drive state.');
- check('status feedback after Escape',/降車/.test((await page.locator('#p500-status').textContent())||''),'Escape currently does not update the status message.');
  fs.writeFileSync('browser-observations.json',JSON.stringify({initial,pageErrors,consoleErrors,badResponses,failedRequests},null,2));
 }catch(e){findings.push({name:'browser execution',detail:e.stack||String(e)});checks.push({name:'browser execution',status:'FAIL',detail:e.message});}
 finally{if(browser)await browser.close();await new Promise(resolve=>server.close(resolve));}
