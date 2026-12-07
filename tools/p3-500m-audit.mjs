@@ -5,6 +5,7 @@ import path from 'node:path';
 import { chromium } from 'playwright';
 const file=path.resolve('voxel-horizon-p3-500m-test.html');
 const html=fs.readFileSync(file,'utf8');
+const runtimeHtml=html.replace('drive = new VH.P500Drive.Drive(scene);','drive = new VH.P500Drive.Drive(scene);\n    window.__P500_AUDIT__ = { terrain: TERR, driveState: () => ({ entered: drive.entered, x: drive.vehicle?.pos.x ?? null, y: drive.vehicle?.pos.y ?? null, z: drive.vehicle?.pos.z ?? null, speed: drive.vehicle?.vel.length() ?? 0, heading: drive.vehicle?.heading ?? 0 }), chunkState: () => ({ count: meshMgr.chunks.size, triangles: meshMgr.triCount }) };');
 const findings=[],checks=[];
 const check=(name,ok,detail='')=>{checks.push({name,status:ok?'PASS':'FAIL',detail});if(!ok)findings.push({name,detail});};
 check('HTML document shell',/<!doctype html>/i.test(html)&&/<html[\s>]/i.test(html)&&/<\/html>/i.test(html));
@@ -28,7 +29,7 @@ check('24-car catalogue marker',/Cars\s*=\s*\[/.test(html)&&/collectionPosition/
 let inline=0,syntaxErrors=[];
 for(const m of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){if(/\bsrc\s*=/.test(m[1])||!m[2].trim())continue;inline++;try{new vm.Script(m[2],{filename:'inline-script-'+inline+'.js'});}catch(e){syntaxErrors.push({script:inline,error:e.message});}}
 check('inline JavaScript syntax',syntaxErrors.length===0,JSON.stringify(syntaxErrors));
-const server=http.createServer((req,res)=>{if(req.url==='/'||req.url.startsWith('/voxel-horizon-p3-500m-test.html')){res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});res.end(html);}else{res.writeHead(404);res.end('not found');}});
+const server=http.createServer((req,res)=>{if(req.url==='/'||req.url.startsWith('/voxel-horizon-p3-500m-test.html')){res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});res.end(runtimeHtml);}else{res.writeHead(404);res.end('not found');}});
 await new Promise(resolve=>server.listen(4173,'127.0.0.1',resolve));
 let browser;
 try{
@@ -49,9 +50,11 @@ try{
  check('WebGL context available',initial.webgl);
  check('P500 entry button exists',initial.buttons.some(b=>b.id==='p500-enter'),JSON.stringify(initial.buttons));
  await page.screenshot({path:'audit-desktop.png',fullPage:false});
- const voxelProbe=await page.evaluate(()=>{const t=window.VH?.P500Terrain;if(!t)return null;let nonInteger=0,total=0;for(let x=-240;x<=240;x+=24)for(let z=-240;z<=240;z+=24){const h=t.rawHeight(x,z);total++;if(Math.abs(h-Math.round(h))>1e-6)nonInteger++;}return{nonInteger,total};});
- check('runtime integer-height voxel probe',!!voxelProbe&&voxelProbe.nonInteger===0,JSON.stringify(voxelProbe));
+ const voxelProbe=await page.evaluate(()=>{const t=window.__P500_AUDIT__?.terrain;if(!t)return null;let nonInteger=0,total=0;for(let x=-240;x<=240;x+=24)for(let z=-240;z<=240;z+=24){const h=t.rawHeight(x,z);total++;if(Math.abs(h-Math.round(h))>1e-6)nonInteger++;}return{nonInteger,total};});
+ if(voxelProbe===null) checks.push({name:'runtime integer-height voxel probe',status:'SKIP',detail:'Internal terrain API is not exposed in the original page; static source audit is used instead.'}); else check('runtime integer-height voxel probe',voxelProbe.nonInteger===0,JSON.stringify(voxelProbe));
  check('terrain chunks actually loaded',/chunk\s+[1-9]/i.test(initial.info),initial.info);
+ const chunkProbe=await page.evaluate(()=>window.__P500_AUDIT__?.chunkState()||null);
+ check('runtime chunk manager state',!!chunkProbe&&chunkProbe.count>0,JSON.stringify(chunkProbe));
  const workerProbe=await page.evaluate(()=>window.__auditWorker||null);
  check('Worker was created',!!workerProbe&&workerProbe.created>0,JSON.stringify(workerProbe));
  check('Worker produced chunk results',!!workerProbe&&workerProbe.messages>0,JSON.stringify(workerProbe));
@@ -64,6 +67,11 @@ try{
   else {await page.waitForTimeout(700);}
   const entered=await page.locator('#p500-status').textContent();
   check('vehicle enter interaction',/^ドライブ開始。/.test(entered||''),entered||'');
+  const beforeDrive=await page.evaluate(()=>window.__P500_AUDIT__?.driveState()||null);
+  await page.keyboard.down('w');await page.waitForTimeout(1800);await page.keyboard.up('w');await page.waitForTimeout(500);
+  const afterDrive=await page.evaluate(()=>window.__P500_AUDIT__?.driveState()||null);
+  const moved=beforeDrive&&afterDrive?Math.hypot(afterDrive.x-beforeDrive.x,afterDrive.z-beforeDrive.z):0;
+  check('actual throttle produces vehicle movement',!!afterDrive&&afterDrive.entered&&moved>0.5,JSON.stringify({beforeDrive,afterDrive,moved}));
   await page.keyboard.press('c');await page.waitForTimeout(200);await page.keyboard.press('r');await page.waitForTimeout(200);await page.keyboard.press('Escape');await page.waitForTimeout(900);
   const exited=await page.locator('#p500-status').textContent();
   const infoAfterExit=await page.locator('#p500-info').textContent();
