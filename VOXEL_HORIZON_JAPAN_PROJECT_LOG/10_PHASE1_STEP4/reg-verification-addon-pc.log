@@ -1,0 +1,19 @@
+PASS settings dialog has the 検証パネル entry
+PASS panel opens from settings
+PASS UI判定 produces a result table  HOMURA RT-A · viewport 1280×720 · DPR 1 · 3 フレーム（1 秒）パネル車体の頂点が下に入った最大割合判定RT-Aバー（座席・ドア・ハザード）0.0 %重なりなしカラー変更0.0 %重なりなし車両情報0.0 %重なりなし表示ツール0.0 %重なりなしガレージ0.0 %重なりなしヘ
+PASS 端末 tab shows the real viewport  実際の viewport（CSS px）1280×720visualViewport1280×720DPR1viewport × DPR（デバイス px）128
+PASS observer hooked on the drive vehicle
+PASS 接地テスト pin4: 4 wheels grounded, shift loop reproduced  {"shifts":8,"ups":4,"downs":4,"grounded":[4],"maxRpm":7427,"kmh":0,"gear":1,"maxRate":45933,"samples":120}
+PASS 接地テスト pin3: 3 wheels grounded, shift loop reproduced  {"shifts":8,"ups":4,"downs":4,"grounded":[3],"maxRpm":7427,"kmh":0.06,"gear":1,"maxRate":45933,"samples":121}
+PASS 接地テスト pinRear2: 2 wheels grounded, shift loop reproduced  {"shifts":8,"ups":4,"downs":4,"grounded":[2],"maxRpm":7427,"kmh":0.15,"gear":1,"maxRate":45933,"samples":121}
+PASS 接地テスト pinFront2: 2 wheels grounded, shift loop reproduced  {"shifts":8,"ups":4,"downs":4,"grounded":[2],"maxRpm":7427,"kmh":0.15,"gear":1,"maxRate":45933,"samples":121}
+PASS 接地テスト pinSide2: 2 wheels grounded, shift loop reproduced  {"shifts":8,"ups":4,"downs":4,"grounded":[2],"maxRpm":7427,"kmh":0.12,"gear":1,"maxRate":45933,"samples":121}
+PASS 接地テスト pin1: 1 wheels grounded, no shift  {"shifts":0,"ups":0,"downs":0,"grounded":[1],"maxRpm":7428,"kmh":0.21,"gear":1,"maxRate":41140,"samples":121}
+PASS 接地テスト pin0: 0 wheels grounded, no shift  {"shifts":0,"ups":0,"downs":0,"grounded":[0],"maxRpm":7428,"kmh":0.29,"gear":1,"maxRate":41140,"samples":120}
+PASS 1.2 m 落下: airborne phase recorded, no shift while airborne, shifting after landing  {"airFrames":10,"airFrom":1141.08,"airTo":1149.54,"shiftsInAir":0,"shiftsTotal":5}
+PASS すべて解除: real world back, no hold, no pin  {"world":true,"hold":false,"mode":"off","pin":false}
+FAIL leaving drive mode removes the hook
+PASS チェック結果を保存 creates a JSON download  vh-verify-checklist-1796450860509.json
+PASS no page errors
+PASS no external requests
+verification-addon-test 1280x720: FAIL 1

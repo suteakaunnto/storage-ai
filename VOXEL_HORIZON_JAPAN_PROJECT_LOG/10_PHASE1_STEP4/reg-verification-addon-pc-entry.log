@@ -1,0 +1,18 @@
+PASS chip hidden in the showroom
+PASS chip visible while driving (PC)
+PASS chip does not cover the exit button  {"chip":[1210,52,1260,84],"exit":[1126,14,1260,45]}
+PASS F8 opens the panel
+PASS F8 closes the panel
+PASS chip opens the panel
+PASS observer attached while driving
+node:internal/process/promises:391
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForFunction: Timeout 30000ms exceeded.
+    at /home/user/project/tools/p2q/verification-addon-pc-entry.cjs:25:46 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v20.20.2
