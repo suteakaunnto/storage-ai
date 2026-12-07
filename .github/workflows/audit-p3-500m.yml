@@ -17,6 +17,11 @@ jobs:
     steps:
       - name: Checkout audit branch
         uses: actions/checkout@v4
+      - name: Fetch latest prototype from project branch
+        run: |
+          git fetch origin VOXEL-HORIZON-JAPAN
+          git show 'FETCH_HEAD:voxel-horizon-p3-500m-test (1).html' > voxel-horizon-p3-500m-test.html
+          test -s voxel-horizon-p3-500m-test.html
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
@@ -31,7 +36,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: p3-500m-audit
+          name: p3-500m-audit-latest
           path: |
             audit-report.json
             browser-observations.json
