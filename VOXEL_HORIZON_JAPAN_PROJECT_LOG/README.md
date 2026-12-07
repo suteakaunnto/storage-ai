@@ -19,4 +19,6 @@
 - [05_CHANGELOG.md](05_CHANGELOG.md) — 日付順の変更履歴
 - [06_HANDOFF.md](06_HANDOFF.md) — 新しいチャット用の引き継ぎ
 
-最終更新: 2026-12-04
+- [08_2026-12-07_PHASE1_STEP1_STEP2_STATUS.md](08_2026-12-07_PHASE1_STEP1_STEP2_STATUS.md) — Phase 1 Step 1/2の最新進捗・未解決事項・Step 3引き継ぎ
+
+最終更新: 2026-12-07
