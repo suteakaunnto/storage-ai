@@ -81,3 +81,31 @@ Termuxから34.63MBのZIPをGitHubへ送る際、PATを使ったHTTPS pushは403
 - 正式版は以前のArena.ai作業で誤上書きされたが、Arena側報告では `backup/p2-quality-before` から復元しMD5先頭 `5a03c6da…` と一致。今後のビルドは出力先を明示し、正式版の不用意な上書きを防ぐ。
 - ユーザーは、ゲーム内検証パネルではなく、ゲームと独立した単体オフラインHTMLチェックリスト（希望名 `release/voxel-horizon-p2-latest-checklist.html`）を希望。OK/問題あり/未確認、自由記入、自動保存、JSON入出力、進捗表示、印刷対応。作成依頼プロンプトは提示済みだが、Arena側で作成完了した報告はまだない。
 - 詳細な検証値・全項目・作業制約は `07_2026-12-05_LATEST_VERIFICATION_AND_HANDOFF.md` を参照。
+
+
+## 2026-12-07 — 最新引き継ぎ（Phase 1 Step 2完了時点）
+
+### 現在地
+- P2/P3ソース境界整理（Step 1）はArena.ai報告上完了。P2ビルド27セクション、Chromium回帰13項目PASSとの報告。
+- Step 2設計・監査はArena.ai報告上完了。46ファイルの前後ハッシュ一致、コード変更ゼロとの報告。
+- P2公式版HTML MD5はb711cdfe7912baa5c5cb9b5f236adc55との報告。公式版の変更は禁止。
+- Phase 1 Step 3「最終アーキテクチャ監査・実装準備判定」はプロンプト作成済み。実行結果なし。
+
+### Step 3で必ず解決する項目
+1. Physics Contract：heightAtは必須か任意か。定義と全呼び出し元を追跡して確定。
+2. WorldFactory：初期化順序、失敗時フォールバック、破棄、参照更新が安全か検証。
+3. Scene↔Drive：循環依存の実態と、P2動作を変えない解消案を比較。
+4. P2/P3境界：VH.Blocks、VH.CONFIG、VH.Stateの衝突・汚染を再確認。
+5. Worker/Chunk：Transferable、キャンセル、古い応答、失敗復旧、メモリ解放を監査。
+6. Step 2の10設計文書間の矛盾を洗い出す。
+
+### 絶対保護
+- P2公式HTML、P2正典ソース、24台の車両、HOMURA、物理、カメラ、入力、UI、設定保存を変更しない。
+- Step 3は設計・監査のみ。コード、HTML、CSS、ビルドスクリプトの変更禁止。
+- オープンワールド構想は中止ではなく将来拡張として維持。現在の大規模ワールド実装は凍結。
+- Arena Workspaceが最新ソースの正本。GitHub上の古いZIP/試作を最新と決めつけない。
+- GitHubは記録・参照用。Arenaへの指示にGitHub commit/pushを含めない。
+- Arena.ai報告とChatGPT独立確認を明確に分ける。
+
+### 次の作業
+Step 3を実行し、証拠付きの最終判定（READY_FOR_IMPLEMENTATION / READY_WITH_CONDITIONS / NOT_READY / AUDIT_INCOMPLETE）を受け取る。判定後もユーザーの明示承認なしに実装へ進まない。
