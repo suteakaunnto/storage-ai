@@ -3,10 +3,6 @@ on:
   push:
     branches:
       - audit-p3-500m
-    paths:
-      - 'voxel-horizon-p3-500m-test.html'
-      - 'tools/p3-500m-audit.mjs'
-      - '.github/workflows/audit-p3-500m.yml'
   workflow_dispatch:
 permissions:
   contents: read
