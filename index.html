@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c1311">
+<title>VOXEL HORIZON JAPAN — 1km tile 06/06</title>
+<link rel="stylesheet" href="./vehicle-archive/assets/css/10_drive.css">
+<link rel="stylesheet" href="./vehicle-archive/assets/css/12_touch_drive.css">
+<style>
+:root{color-scheme:dark;--accent:#d8f38d;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b100f;color:#e4ede5}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#side{position:fixed;z-index:5;left:14px;top:14px;bottom:14px;width:min(340px,calc(100vw - 28px));display:flex;flex-direction:column;gap:10px;padding:15px;background:#101a18ed;border:1px solid #71877955;border-radius:12px;box-shadow:0 12px 40px #0008;backdrop-filter:blur(12px)}
+#brand{font-size:11px;letter-spacing:.16em;color:#9ab4a1}h1{margin:2px 0 0;font-size:21px;line-height:1.15}
+#summary{font-size:12px;color:#9dad9f;line-height:1.55;margin:0}
+#carList{display:grid;grid-template-columns:1fr 1fr;gap:5px;overflow:auto;padding:2px 4px 2px 0;min-height:0;flex:1}
+.car{font:inherit;text-align:left;font-size:11px;color:#d4e0d5;background:#17231f;border:1px solid #52695a66;border-radius:6px;padding:7px 8px;cursor:pointer}
+.car:hover{background:#21372a}.car.selected{background:#29442f;border-color:#9fce75;color:#fff}.car:disabled{opacity:.45;cursor:default}
+#facts{min-height:44px;color:#b8c9bc;font-size:12px;line-height:1.45}
+#actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+button.action{font:inherit;color:#e3f2db;background:#202d27;border:1px solid #7e9a7b88;border-radius:7px;padding:10px 8px;cursor:pointer}
+button.action.primary{background:#b6d779;color:#101a12;font-weight:750;border-color:#d8f38d}
+button.action:disabled{opacity:.45;cursor:default}
+#help{font-size:10px;color:#9cad9e;line-height:1.5}
+#badge{position:fixed;right:14px;top:14px;z-index:4;padding:7px 10px;border:1px solid #81988566;border-radius:6px;background:#0d1715c9;color:#cfe0d0;font:11px ui-monospace,monospace}
+#toast{position:fixed;z-index:30;left:50%;top:18px;transform:translateX(-50%);padding:9px 14px;border-radius:7px;background:#13241ddd;border:1px solid #d8f38d77;color:#f0f7e9;font-size:13px;opacity:0;pointer-events:none;transition:opacity .16s}
+#toast.show{opacity:1}
+#botTools{display:none;position:fixed;z-index:28;left:12px;top:220px;gap:5px;pointer-events:auto}
+#botTools button{font:inherit;font-size:10px;color:#e3f2db;background:#12201ed9;border:1px solid #9cb1a355;border-radius:5px;padding:6px 9px;cursor:pointer}
+body.driving #botTools{display:grid}
+#testResults{display:none;position:fixed;z-index:35;left:12px;right:12px;bottom:12px;max-height:38vh;overflow:auto;margin:0;padding:10px 12px;border:1px solid #9cb1a377;border-radius:7px;background:#0b1513ee;color:#dcebdc;font:10px/1.45 ui-monospace,monospace;white-space:pre-wrap;pointer-events:none}
+#testResults.show{display:block}
+#loading{position:fixed;z-index:40;inset:0;display:grid;place-items:center;background:#0b100fee;color:#d8f38d;font-size:14px}
+#loading.off{display:none}
+#loader,#partCount,#stageLod{display:none}
+#lights{display:none}
+body.driving #side{display:none}
+body.driving #badge{top:216px;left:12px;right:auto;bottom:auto;max-width:calc(100vw - 24px);font-size:10px}
+@media(max-width:700px){
+  #side{left:8px;top:8px;bottom:8px;width:min(246px,calc(100vw - 16px));padding:10px;gap:7px}
+  #brand{font-size:9px}h1{font-size:17px}
+  #summary{font-size:10px}
+  #carList{grid-template-columns:1fr 1fr;gap:4px}
+  .car{font-size:10px;padding:6px}
+  #facts{font-size:10px}
+  button.action{font-size:11px;padding:8px 5px}
+  #help{font-size:9px}
+  #badge{font-size:9px;right:8px;top:8px}
+}
+</style>
+</head>
+<body>
+<canvas id="gl" aria-label="1km区画の走行ワールド"></canvas>
+<aside id="side">
+  <div id="brand">VOXEL HORIZON JAPAN · PHASE 3</div>
+  <h1>実寸1km 区画 06/06</h1>
+  <p id="summary">12km×12km地域の実寸区画です。市街地、郊外、峠、森林、農村、河川と境界接続ポートを含みます。</p>
+  <div id="facts" aria-live="polite">車両を読み込みます。</div>
+  <div id="actions">
+    <button class="action primary" id="driveToggle" disabled>読み込み中</button>
+    <button class="action" id="camera" disabled>カメラ切替</button>
+    <button class="action" id="reset" disabled>車両を復帰</button>
+    <button class="action" id="lightToggle" disabled>ライト切替</button>
+  </div>
+  <div id="carList" aria-label="車種"></div>
+  <div id="help">走行: W/S/A/D または矢印 · サイドブレーキ: Space<br>変速: Q/E · AT/MT: M · アシスト: T · 視点: C · 復帰: R · 巻き戻し: Backspace · Escで戻る</div>
+</aside>
+<div id="badge">P3 · TILE 06/06 · 1,000m</div>
+<div id="toast" role="status"></div>
+<div id="botTools" aria-label="Phase 2 input test harness">
+  <button data-test-key="w" data-test-code="KeyW" data-test-ms="1800">入力試験: 前進 1.8秒</button>
+  <button data-test-key="a" data-test-code="KeyA" data-test-ms="900">入力試験: 左操舵 0.9秒</button>
+  <button data-test-key="s" data-test-code="KeyS" data-test-ms="1800">入力試験: 制動/後退 1.8秒</button>
+  <button data-test-key=" " data-test-code="Space" data-test-ms="900">入力試験: サイド 0.9秒</button>
+  <button id="runIntegratedTest">統合入力テスト</button>
+  <button id="runSurfaceTest">路面/衝突チェック</button>
+  <button id="runWorldBoundaryTest">区画座標/境界チェック</button>
+  <button id="runTouchTest">タッチ入力チェック</button>
+</div>
+<pre id="testResults" role="status"></pre>
+<div id="loading">Three.js と車両システムを初期化中…</div>
+<div id="loader" class="off"></div><span id="partCount"></span><span id="stageLod"></span>
+<button id="lights" type="button" aria-hidden="true"></button>
+
+<script src="./vehicle-archive/libraries/local/three.min.js"></script>
+<script src="./three-extras-preview.js"></script>
+<script src="./vehicle-archive/source/shared-dependencies/000_core.js"></script>
+<script src="./world/world-layout.js"></script>
+<script src="./vehicle-archive/source/vehicles/100_car_data.js"></script>
+<script src="./vehicle-archive/source/vehicle-models/105_cabins.js"></script>
+<script src="./vehicle-archive/source/vehicle-models/106_surface.js"></script>
+<script src="./vehicle-archive/source/vehicle-models/107_lamp_spec.js"></script>
+<script src="./vehicle-archive/source/vehicle-models/110_voxelize.js"></script>
+<script src="./vehicle-archive/source/vehicle-interior/115_interiors.js"></script>
+<script src="./vehicle-archive/source/vehicle-interior/116_homura_interior_materials.js"></script>
+<script src="./vehicle-archive/source/vehicle-interior/117_homura_interior.js"></script>
+<script src="./vehicle-archive/source/vehicle-interior/118_homura_interior_lod.js"></script>
+<script src="./vehicle-archive/source/vehicle-models/120_parts_materials.js"></script>
+<script src="./vehicle-archive/source/vehicle-models/125_headlights.js"></script>
+<script src="./vehicle-archive/source/vehicle-models/130_wheels.js"></script>
+<script src="./vehicle-archive/source/vehicle-models/140_distance_detail.js"></script>
+<script src="./vehicle-archive/source/shared-dependencies/190_scene.js"></script>
+<script src="./vehicle-archive/source/physics/200_blocks.js"></script>
+<script src="./vehicle-archive/source/physics/205_vehicle_specs.js"></script>
+<script src="./vehicle-archive/source/physics/210_vehicle_physics.js"></script>
+<script src="./vehicle-archive/source/physics/215_test_track.js"></script>
+<script src="./gunma_world.js"></script>
+<script src="./world-offset-adapter.js"></script>
+<script src="./vehicle-archive/source/input/220_input.js"></script>
+<script src="./vehicle-archive/source/input/222_touch_controls.js"></script>
+<script src="./vehicle-archive/source/audio-interface/225_engine_sound.js"></script>
+<script src="./vehicle-archive/source/camera/230_chase_camera.js"></script>
+<script src="./vehicle-archive/source/driving/240_drive.js"></script>
+<script src="./vehicle-archive/source/driving/245_surface_fx.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const toastNode = $('toast');
+  let toastTimer = 0;
+  VH.UI = {
+    updateCard(car) {
+      const label = VH.CarNames[car.id];
+      $('facts').textContent = label.name + ' · ' + car.year + ' · ' + car.drive + ' · ' + car.power.toLocaleString() + ' PS · ' + car.mass.toLocaleString() + ' kg';
+    },
+    save() {},
+    toast(message, duration = 2200) {
+      toastNode.textContent = message;
+      toastNode.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastNode.classList.remove('show'), duration);
+    }
+  };
+  const list = $('carList');
+  VH.Cars.forEach((car, index) => {
+    const b = document.createElement('button');
+    b.className = 'car';
+    const label = VH.CarNames[car.id];
+    b.textContent = String(index + 1).padStart(2, '0') + ' · ' + label.name;
+    b.addEventListener('click', () => choose(index));
+    list.appendChild(b);
+  });
+  function syncButtons() {
+    const driving = VH.Drive.active;
+    if (!driving) $('testResults').classList.remove('show');
+    $('driveToggle').textContent = driving ? 'ショールームへ戻る' : '試走を開始';
+    $('driveToggle').disabled = VH.State.loading;
+    $('camera').disabled = !driving;
+    $('reset').disabled = !driving;
+    $('lightToggle').disabled = !VH.State.model;
+    [...list.children].forEach((b, i) => {
+      b.disabled = driving || VH.State.loading;
+      b.classList.toggle('selected', i === VH.State.selected);
+    });
+    if (driving && VH.Drive.vehicle && VH.Drive.world) {
+      const v = VH.Drive.vehicle, p = v.pos;
+      const g = VH.Drive.world.ground(p.x, p.z, p.y);
+      const local = VH.Drive.world.p2ToTileLocal(p.x,p.z);
+      $('badge').textContent = 'P3 · T06/06 · 120 Hz · ' + VH.Blocks.get(g.block).name + ' · local ' + local.x.toFixed(0) + ',' + local.z.toFixed(0);
+    } else $('badge').textContent = 'P3 · TILE 06/06 · 1,000m';
+  }
+  async function choose(index) {
+    if (VH.Drive.active || VH.State.loading) return;
+    $('loading').classList.remove('off');
+    try {
+      await VH.Scene.select(index, true);
+    } catch (e) {
+      console.error(e); VH.UI.toast('車両モデルの生成に失敗しました: ' + e.message, 7000);
+    } finally {
+      $('loading').classList.add('off');
+      syncButtons();
+    }
+  }
+  $('driveToggle').addEventListener('click', () => {
+    if (VH.Drive.active) VH.Drive.exit();
+    else {
+      try { VH.Drive.enter(); }
+      catch (e) { console.error(e); VH.UI.toast('試走を開始できません: ' + e.message, 7000); }
+    }
+    syncButtons();
+  });
+  $('camera').addEventListener('click', () => VH.Drive.onKey({ key: 'c', repeat: false, preventDefault() {} }));
+  $('reset').addEventListener('click', () => VH.Drive.onKey({ key: 'r', repeat: false, preventDefault() {} }));
+  $('lightToggle').addEventListener('click', () => $('lights').click());
+  $('lights').addEventListener('click', () => {
+    VH.State.lights = !VH.State.lights;
+    $('lightToggle').textContent = VH.State.lights ? 'ライト消灯' : 'ライト点灯';
+  });
+  const activeTestKeys = new Map();
+  function testKey(button) {
+    if (!VH.Drive.active) return;
+    const key = button.dataset.testKey, code = button.dataset.testCode, ms = Number(button.dataset.testMs);
+    const send = type => window.dispatchEvent(new KeyboardEvent(type, { key, code, bubbles: true, cancelable: true }));
+    const previous = activeTestKeys.get(code);
+    if (previous) clearTimeout(previous);
+    send('keydown');
+    const timer = setTimeout(() => { send('keyup'); activeTestKeys.delete(code); }, ms);
+    activeTestKeys.set(code, timer);
+  }
+  $('botTools').addEventListener('click', e => {
+    const b = e.target.closest('[data-test-code]');
+    if (b) testKey(b);
+  });
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const eventKey = (type, key, code) => window.dispatchEvent(new KeyboardEvent(type, { key, code, bubbles: true, cancelable: true }));
+  async function integratedInputTest() {
+    if (!VH.Drive.active) return;
+    const button = $('runIntegratedTest'), output = $('testResults');
+    button.disabled = true; output.classList.add('show'); output.textContent = '統合入力テスト実行中…';
+    const drive = VH.Drive, st = drive.state, v = drive.vehicle, results = [];
+    const reset = async () => { drive.onKey({ key: 'r', repeat: false, preventDefault() {} }); await pause(180); };
+    const snapshot = () => ({ x: v.pos.x, z: v.pos.z, speed: v.t.speedKmh, quat: v.quat.clone(), surface: v.t.surface,
+      physicsTime: v.time, grounded: v.t.grounded, input: { ...v.input }, rawInput: { ...VH.Input.raw }, keys: [...VH.Input.keys] });
+    try {
+      await reset();
+      let a = snapshot();
+      eventKey('keydown', 'w', 'KeyW'); await pause(700); eventKey('keydown', 'a', 'KeyA'); await pause(900);
+      eventKey('keyup', 'a', 'KeyA'); eventKey('keyup', 'w', 'KeyW'); await pause(120);
+      let b = snapshot();
+      results.push({name:'前進＋操舵',pass:b.speed>2&&Math.abs(b.z-a.z)>1&&a.quat.angleTo(b.quat)>0.01, speed:Math.round(b.speed), dz:+(b.z-a.z).toFixed(1), turn:+(a.quat.angleTo(b.quat)*180/Math.PI).toFixed(1), before:a, after:b});
+
+      await reset(); a=snapshot();
+      eventKey('keydown','w','KeyW'); await pause(1500); eventKey('keyup','w','KeyW'); await pause(100);
+      b=snapshot(); const speedBeforeBrake=b.speed;
+      eventKey('keydown','s','KeyS'); await pause(1000); eventKey('keyup','s','KeyS'); await pause(100);
+      const c=snapshot();
+      results.push({name:'加速/制動',pass:speedBeforeBrake>2&&c.speed<speedBeforeBrake,speedBefore:Math.round(speedBeforeBrake),speedAfter:Math.round(c.speed),before:b,after:c});
+
+      await reset(); a=snapshot();
+      eventKey('keydown','s','KeyS'); await pause(1500); eventKey('keyup','s','KeyS'); await pause(100);
+      b=snapshot();
+      results.push({name:'停止状態から後退',pass:v.gear===-1&&b.speed>1&&b.z>a.z,gear:v.gear,speed:Math.round(b.speed),dz:+(b.z-a.z).toFixed(1),before:a,after:b});
+
+      await reset(); eventKey('keydown','w','KeyW'); await pause(1300); eventKey('keyup','w','KeyW'); await pause(80);
+      a=snapshot(); eventKey('keydown',' ','Space'); await pause(800); eventKey('keyup',' ','Space'); await pause(100); b=snapshot();
+      results.push({name:'ハンドブレーキ',pass:a.speed>2&&b.speed<a.speed,speedBefore:Math.round(a.speed),speedAfter:Math.round(b.speed),before:a,after:b});
+      const wheels=v.wheels.map(w=>w.grounded?w.block:null);
+      results.push({name:'4輪接地/路面',pass:wheels.every(x=>x===10),wheelBlocks:wheels,surface:VH.Blocks.get(v.t.surface).name});
+    } catch (e) { results.push({name:'実行例外',pass:false,error:String(e.message||e)}); }
+    finally {
+      for (const [key,code] of [['w','KeyW'],['a','KeyA'],['s','KeyS'],[' ','Space']]) eventKey('keyup',key,code);
+      button.disabled=false;
+      output.textContent=results.map(r=>`${r.pass?'PASS':'FAIL'} · ${r.name} · ${JSON.stringify(r)}`).join('\n');
+    }
+  }
+  $('runIntegratedTest').addEventListener('click', integratedInputTest);
+  async function surfaceAndCollisionTest() {
+    if (!VH.Drive.active) return;
+    const button=$('runSurfaceTest'), output=$('testResults'), drive=VH.Drive, v=drive.vehicle, st=drive.state, world=drive.world;
+    button.disabled=true; output.classList.add('show'); output.textContent='路面/衝突チェック実行中…';
+    const dt=VH.Physics.FIXED_DT,local=world.inner.local;
+    const routePoint=(id,fraction=.5)=>{
+      const road=local.roads.find(item=>item.id===id),i=Math.floor((road.samples.length-1)*fraction),p=road.samples[i],t=road.segments[Math.min(i,road.segments.length-1)];
+      return {x:p.x,z:p.z,heading:Math.atan2(t.tx,-t.tz)};
+    };
+    const paddy=local.fields.find(field=>field.kind==='paddy'),rice=local.fields.find(field=>field.kind==='rice');
+    const water=local.riverPath.samples[Math.floor(local.riverPath.samples.length/2)];
+    let stone=null,bestSlope=Infinity;
+    for(let z=-480;z<=480;z+=20)for(let x=-480;x<=480;x+=20){
+      if(local.surfaceAt(x,z).block!==VH.Blocks.byName.stone.id||local.roadHit(x,z,24))continue;
+      const slope=Math.abs(local.terrainHeight(x+5,z)-local.terrainHeight(x-5,z))+Math.abs(local.terrainHeight(x,z+5)-local.terrainHeight(x,z-5));
+      if(slope<bestSlope){bestSlope=slope;stone={x,z,heading:0};}
+    }
+    const samples=[
+      {name:'アスファルト',expected:VH.Blocks.byName.asphalt.id,...{x:0,z:0,heading:0},physics:true},
+      {name:'草',expected:VH.Blocks.byName.grass.id,x:250,z:-250,heading:0,physics:true},
+      {name:'砂利',expected:VH.Blocks.byName.gravel.id,...routePoint('route-foothill-forest',.12),physics:true},
+      {name:'農道の土',expected:VH.Blocks.byName.dirt.id,...routePoint('route-farm-loop'),physics:true},
+      {name:'水田',expected:VH.Blocks.byName.paddy.id,x:(paddy.x0+paddy.x1)/2,z:(paddy.z0+paddy.z1)/2,heading:0,physics:false},
+      {name:'河川',expected:VH.Blocks.byName.water.id,x:water.x,z:water.z,heading:0,physics:false},
+      {name:'山地の石',expected:VH.Blocks.byName.stone.id,...stone,physics:false},
+      {name:'水田外の土',expected:VH.Blocks.byName.dirt.id,x:(rice.x0+rice.x1)/2,z:(rice.z0+rice.z1)/2,heading:0,physics:false}
+    ];
+    const rows=[];
+    try {
+      VH.Input.keys.clear(); VH.Input.reset(); if(VH.TouchControls)VH.TouchControls.releaseAll();
+      for(const sample of samples){
+        v.input.throttle=v.input.brake=v.input.steer=v.input.handbrake=0;
+        const p=world.tileLocalToP2(sample.x,sample.z),surface=world.ground(p.x,p.z);
+        if(sample.physics){
+          v.place(p.x,p.z,sample.heading,.1);
+          for(let i=0;i<90;i++)v.step(dt);
+          const blocks=v.wheels.map(w=>w.grounded?w.block:null),grip=v.wheels.map(w=>Number((w.mu||0).toFixed(2)));
+          rows.push({name:sample.name,pass:blocks.every(id=>id===sample.expected),expected:sample.expected,blocks,grip,point:{x:sample.x,z:sample.z}});
+        }else rows.push({name:sample.name,pass:surface.block===sample.expected,expected:sample.expected,actual:surface.block,height:Number(surface.h.toFixed(2)),point:{x:sample.x,z:sample.z}});
+      }
+      const building=local.buildings[0],bp=world.tileLocalToP2(building.x,building.z),buildingHit=world.contact(bp.x,building.base+2,bp.z,0);
+      const rail=local.rails[0],rp=world.tileLocalToP2(rail.x,rail.z),railHit=world.contact(rp.x,rail.y,rp.z,0);
+      rows.push({name:'建物/ガードレール衝突問い合わせ',pass:!!buildingHit&&!!railHit,building:!!buildingHit,guardrail:!!railHit});
+      const compound=v.spec.tyre.compound;
+      rows.push({name:'雨天グリップAPI（API値のみ）',pass:null,compound,dry:VH.Blocks.tyreGrip(compound,10,false),wet:VH.Blocks.tyreGrip(compound,10,true),note:'現行210物理呼出しはwetを渡さない'});
+    } catch(e){rows.push({name:'実行例外',pass:false,error:String(e.message||e)});}
+    finally {
+      v.input.throttle=v.input.brake=v.input.steer=v.input.handbrake=0;
+      st.acc=0; st.prevPos.copy(v.pos); st.prevQuat.copy(v.quat); if(st.rig)st.rig.ready=false;
+      button.disabled=false;
+      output.textContent=rows.map(r=>`${r.pass===null?'INFO':r.pass?'PASS':'FAIL'} · ${r.name} · ${JSON.stringify(r)}`).join('\n');
+    }
+  }
+  $('runSurfaceTest').addEventListener('click',surfaceAndCollisionTest);
+  function worldBoundaryTest() {
+    const button=$('runWorldBoundaryTest'),output=$('testResults'),drive=VH.Drive,world=drive.world;
+    if(!drive.active||!world)return;
+    button.disabled=true;output.classList.add('show');
+    const rows=[];
+    try {
+      const layoutResult=world.layoutCheck(),tile=world.tile,spawn=world.p2ToTileLocal(-3000,1600),ground=world.ground(-3000,1600);
+      const profileCounts=Object.fromEntries(Object.entries(tile.edgeProfiles).map(([edge,p])=>[edge,p.samples.length]));
+      const roads=tile.boundaryPorts.filter(p=>p.kind==='road'),water=tile.boundaryPorts.filter(p=>p.kind==='water');
+      rows.push({name:'12×12 / 144区画座標契約',pass:VH.WorldLayout.tileTotal===144&&tile.size===1000,tileId:tile.tileId,tileX:tile.tileX,tileZ:tile.tileZ,tileSize:tile.size});
+      rows.push({name:'P2スポーンを第1区画中心へ変換',pass:Math.abs(spawn.x)<1e-9&&Math.abs(spawn.z)<1e-9,local:spawn,groundHeight:Number(ground.h.toFixed(2)),surface:VH.Blocks.get(ground.block).name});
+      rows.push({name:'四辺標高サンプル/仮想隣区画比較',pass:layoutResult.ok,edgeProfiles:profileCounts,comparison:layoutResult.edgePairs});
+      rows.push({name:'道路・河川の境界ポート',pass:roads.length===4&&water.length===2,roadPorts:roads.map(p=>({id:p.id,edge:p.side,x:Number(p.x.toFixed(1)),z:Number(p.z.toFixed(1)),width:p.width})),waterPorts:water.map(p=>({id:p.id,edge:p.side,x:Number(p.x.toFixed(1)),z:Number(p.z.toFixed(1)),width:p.width}))});
+      rows.push({name:'実行チャンク設計値',pass:tile.runtimeChunkSize===50&&tile.runtimeChunkCount===400,chunkSize:tile.runtimeChunkSize,chunks:tile.runtimeChunkCount,note:'第1区画では全体描画。隣接区画ストリーミングは次段階'});
+    } catch(e){rows.push({name:'実行例外',pass:false,error:String(e.message||e)});}
+    finally{button.disabled=false;output.textContent=rows.map(r=>`${r.pass?'PASS':'FAIL'} · ${r.name} · ${JSON.stringify(r)}`).join('\n');}
+  }
+  $('runWorldBoundaryTest').addEventListener('click',worldBoundaryTest);
+  function touchInputTest() {
+    if(!VH.Drive.active||!VH.TouchControls)return;
+    const button=$('runTouchTest'),output=$('testResults'),touch=VH.TouchControls,root=$('touchDrive'),wasVisible=touch.visible,rows=[];
+    button.disabled=true;output.classList.add('show');
+    try {
+      if(!wasVisible)touch.show(true);
+      const pointer=(type,id,x,y,target)=>target.dispatchEvent(new PointerEvent(type,{pointerId:id,pointerType:'touch',isPrimary:true,clientX:x,clientY:y,bubbles:true,cancelable:true}));
+      const release=id=>window.dispatchEvent(new PointerEvent('pointerup',{pointerId:id,pointerType:'touch',isPrimary:true,bubbles:true,cancelable:true}));
+      for(const [name,selector,key] of [['タッチアクセル','.td-accel','throttle'],['タッチブレーキ','.td-brake','brake'],['タッチサイドブレーキ','.td-hand','handbrake']]){
+        VH.Input.reset();const el=root.querySelector(selector),r=el.getBoundingClientRect();pointer('pointerdown',70+rows.length,r.left+r.width/2,r.top+r.height/2,el);VH.Input.update(.2,0);
+        rows.push({name,pass:VH.Input.raw.source==='touch'&&VH.Input.raw[key]>.9,source:VH.Input.raw.source,value:VH.Input.raw[key]});release(70+rows.length-1);
+      }
+      VH.Input.reset();const steer=root.querySelector('.td-steer'),r=steer.getBoundingClientRect(),id=80;
+      pointer('pointerdown',id,r.left+r.width/2,r.top+r.height/2,steer);pointer('pointermove',id,r.left+r.width/2+45,r.top+r.height/2,window);VH.Input.update(.2,0);
+      rows.push({name:'タッチ操舵',pass:VH.Input.raw.source==='touch'&&VH.Input.raw.steer>.1,source:VH.Input.raw.source,steer:+VH.Input.raw.steer.toFixed(2)});release(id);
+    } catch(e){rows.push({name:'実行例外',pass:false,error:String(e.message||e)});}
+    finally {touch.releaseAll();VH.Input.reset();if(!wasVisible)touch.show(false);button.disabled=false;output.textContent=rows.map(r=>`${r.pass?'PASS':'FAIL'} · ${r.name} · ${JSON.stringify(r)}`).join('\n');}
+  }
+  $('runTouchTest').addEventListener('click',touchInputTest);
+  window.addEventListener('pagehide', () => {
+    for (const [code, timer] of activeTestKeys) {
+      clearTimeout(timer);
+      const key = code === 'Space' ? ' ' : code.slice(-1).toLowerCase();
+      window.dispatchEvent(new KeyboardEvent('keyup', { key, code, bubbles: true, cancelable: true }));
+    }
+    activeTestKeys.clear();
+  });
+  window.addEventListener('keydown', e => { if (VH.Drive.active) VH.Drive.onKey(e); });
+  let last = 0;
+  function frame(now) {
+    const dt = last ? Math.min((now - last) / 1000, .05) : 1 / 60;
+    last = now; VH.State.time += dt;
+    try { VH.Scene.draw(dt); }
+    catch (e) { console.error(e); VH.UI.toast('描画エラー: ' + e.message, 7000); $('loading').classList.remove('off'); return; }
+    syncButtons();
+    requestAnimationFrame(frame);
+  }
+  async function runBrowserAcceptance() {
+    const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms)),output=$('testResults'),records=[];
+    async function clickAndWait(id,timeout=18000){
+      const button=$(id);if(!button)throw new Error('Missing test button: '+id);
+      button.click();const start=performance.now();
+      while(button.disabled&&performance.now()-start<timeout)await delay(25);
+      if(button.disabled)throw new Error('Timed out waiting for '+id);
+      await delay(60);records.push(output.textContent||'');
+    }
+    try {
+      const entered=await VH.Drive.enter();if(!entered)throw new Error('VH.Drive.enter() did not enter driving mode');
+      await delay(300);
+      await clickAndWait('runWorldBoundaryTest',1000);
+      await clickAndWait('runIntegratedTest');
+      await clickAndWait('runSurfaceTest');
+      await clickAndWait('runTouchTest');
+    } catch(e){records.push('FAIL · ブラウザー自動確認例外 · '+String(e.message||e));}
+    const combined=records.join('\n--- 次の確認 ---\n'),failures=combined.split('\n').filter(line=>/^FAIL\b/.test(line));
+    document.body.dataset.worldTestStatus=failures.length?'FAIL':'PASS';
+    window.__VH_WORLD_TESTS__={status:document.body.dataset.worldTestStatus,failures,records};
+    output.textContent=combined;output.classList.add('show');
+    console.info('VOXEL_HORIZON_AUTOTEST',JSON.stringify(window.__VH_WORLD_TESTS__));
+  }
+  async function start() {
+    try {
+      if (!window.WebGL2RenderingContext) throw new Error('このブラウザではWebGL2を利用できません');
+      VH.Scene.init();
+      await VH.Scene.select(VH.State.selected, false);
+      $('loading').classList.add('off');
+      syncButtons();
+      requestAnimationFrame(frame);
+      if(new URLSearchParams(location.search).get('autotest')==='1')setTimeout(runBrowserAcceptance,500);
+    } catch (e) {
+      console.error(e);
+      $('loading').textContent = '初期化エラー: ' + e.message + '。コンソールを確認してください。';
+    }
+  }
+  start();
+})();
+</script>
+</body>
+</html>
+
