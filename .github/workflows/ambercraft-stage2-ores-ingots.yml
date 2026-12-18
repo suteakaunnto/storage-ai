@@ -18,6 +18,7 @@ on:
     branches:
       - "ambercraft/stage2-ores-ingots-20261218"
     paths:
+      - ".github/workflows/ambercraft-stage2-ores-ingots.yml"
       - "tools/ambercraft/convert_ores_ingots.py"
 
 permissions:
@@ -41,6 +42,9 @@ jobs:
           PALETTE_COLORS: ${{ inputs.colors || '10' }}
         run: |
           python tools/ambercraft/convert_ores_ingots.py --source "$SOURCE_PATH" --colors "$PALETTE_COLORS" --output dist/ambercraft-stage2
+      - name: Validate generated JavaScript syntax
+        run: node --check dist/ambercraft-stage2/AmberCraft_block_pixel_art_stage2.js
+
       - name: Upload generated files
         uses: actions/upload-artifact@v4
         with:
